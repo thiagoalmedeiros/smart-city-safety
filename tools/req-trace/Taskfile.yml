@@ -2,7 +2,7 @@ version: '3'
 
 vars:
   REQUIREMENTS: '{{.REQUIREMENTS | default "../../kb/requirements"}}'
-  TESTS: '{{.TESTS | default "../../libs/osm-graph,../../services/sim,../../apps/console,../../tools/req-trace"}}'
+  TESTS: '{{.TESTS | default "../../libs/osm-graph,../../services/sim,../../apps/console,../../tools/req-trace,../../tools/guardrails"}}'
 
 tasks:
   default:

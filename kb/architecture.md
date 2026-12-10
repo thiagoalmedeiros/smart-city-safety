@@ -19,6 +19,7 @@ Smart City Safety is built from modular, reusable blocks composed via `package.j
 - **`services/sim`** (`@scs/sim`) — Composes `@scs/osm-graph` to run the deterministic multi-mode traffic simulation in SQLite and serve the HTTP API and built console.
 - **`apps/console`** (`@scs/console`) — Angular operations console displaying the live map, urban network report, and roadmap module catalogue over [sim API v1](contracts/sim-api-v1.md).
 - **`tools/req-trace`** (`@scs/req-trace`) — Verifies two-way traceability between `kb/requirements/` and test suites.
+- **`tools/guardrails`** (`@scs/guardrails`) — Enforces zero comments, readable naming, part isolation, and LEGO packaging across the repository.
 - **`infra/`** — Multi-stage Dockerfile and Docker Compose configuration for building and running the demo stack.
 
 ## How the blocks connect
@@ -39,9 +40,11 @@ Smart City Safety is built from modular, reusable blocks composed via `package.j
 |  | libs/*       Reusable LEGO Libraries (@scs/osm-graph, ...) |  |
 |  +------------------------------------------------------------+  |
 |                                                                  |
-|  +----------------------------+  +----------------------------+  |
-|  | tools/*  (@scs/req-trace)  |  | infra/  (Docker, Compose)  |  |
-|  +----------------------------+  +----------------------------+  |
+|  +------------------------------------------------------------+  |
+|  | tools/*  Verification (@scs/req-trace, @scs/guardrails)    |  |
+|  +------------------------------------------------------------+  |
+|  | infra/   Containerization (Docker, Compose)                |  |
+|  +------------------------------------------------------------+  |
 +------------------------------------------------------------------+
 ```
 

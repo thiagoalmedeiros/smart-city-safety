@@ -1,7 +1,5 @@
 version: '3'
 
-# infra/: run the simulation in Docker. Optional: `task demo` at the root needs no Docker.
-
 vars:
   COMPOSE: docker compose -f docker-compose.yml
 

@@ -1,4 +1,3 @@
-# Runs the corridor simulation in one container. Start: `task infra:up`, stop: `task infra:down`.
 name: smart-city-safety
 
 services:

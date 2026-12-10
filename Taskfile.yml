@@ -1,8 +1,5 @@
 version: '3'
 
-# Root Taskfile: delegates only. Every part has its own Taskfile and runs on its own;
-# see kb/architecture.md. Run `task` to list everything, including the included parts.
-
 includes:
   osm-graph:
     taskfile: ./libs/osm-graph/Taskfile.yml
@@ -16,6 +13,9 @@ includes:
   trace:
     taskfile: ./tools/req-trace/Taskfile.yml
     dir: ./tools/req-trace
+  guardrails:
+    taskfile: ./tools/guardrails/Taskfile.yml
+    dir: ./tools/guardrails
   infra:
     taskfile: ./infra/Taskfile.yml
     dir: ./infra
@@ -37,13 +37,15 @@ tasks:
           STATIC: '{{.ROOT_DIR}}/apps/console/dist/console/browser'
 
   check:
-    desc: Run every part's check, then the requirement traceability check
+    desc: Run every part's check, then the requirement traceability and guardrail checks
     cmds:
       - task: osm-graph:check
       - task: sim:check
       - task: console:check
       - task: trace:check
+      - task: guardrails:check
       - task: trace:trace
+      - task: guardrails:guard
       - task: infra:check
 
   test:
@@ -54,6 +56,7 @@ tasks:
       - task: sim:test
       - task: console:test
       - task: trace:test
+      - task: guardrails:test
 
   sample:
     desc: Refresh the sim's bundled sample graph from the osm-graph fixture
@@ -69,4 +72,5 @@ tasks:
       - task: sim:clean
       - task: console:clean
       - task: trace:clean
+      - task: guardrails:clean
       - task: infra:clean
