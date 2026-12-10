@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// osm-graph build <input.osm> [--out <file>] | osm-graph summary <input.osm>
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,68 +14,85 @@ export interface CliIo {
 
 const USAGE = 'usage: osm-graph build <input.osm> [--out <file>] | osm-graph summary <input.osm>\n';
 
-export function main(argv: string[], io: CliIo): number {
-  const [command, input, ...rest] = argv;
-  const out = parseOut(rest);
+export function main(argv: string[], cliIo: CliIo): number {
+  const [command, inputPath, ...remainingArgs] = argv;
+  const outputPath = parseOut(remainingArgs);
   if (
     (command !== 'build' && command !== 'summary') ||
-    input === undefined ||
-    out === false ||
-    (command === 'summary' && out !== null)
+    inputPath === undefined ||
+    outputPath === false ||
+    (command === 'summary' && outputPath !== null)
   ) {
-    io.stderr(USAGE);
+    cliIo.stderr(USAGE);
     return 1;
   }
   try {
-    const graph = buildUrbanGraph(parseOsm(io.readFile(input)), { source: basename(input) });
-    const line = summary(graph);
+    const graph = buildUrbanGraph(parseOsm(cliIo.readFile(inputPath)), {
+      source: basename(inputPath),
+    });
+    const summaryLine = formatSummary(graph);
     if (command === 'summary') {
-      io.stdout(line);
+      cliIo.stdout(summaryLine);
       return 0;
     }
-    const json = JSON.stringify(graph, null, 2) + '\n';
-    if (out === null) io.stdout(json);
-    else io.writeFile(out, json);
-    io.stderr(line);
+    const jsonText = JSON.stringify(graph, null, 2) + '\n';
+    if (outputPath === null) cliIo.stdout(jsonText);
+    else cliIo.writeFile(outputPath, jsonText);
+    cliIo.stderr(summaryLine);
     return 0;
   } catch (error) {
-    io.stderr(`osm-graph: ${(error as Error).message}\n`);
+    cliIo.stderr(`osm-graph: ${(error as Error).message}\n`);
     return 1;
   }
 }
 
-// null: no --out; false: --out without a value.
-function parseOut(rest: string[]): string | null | false {
-  if (rest.length === 0) return null;
-  if (rest[0] === '--out' && rest[1] !== undefined && rest.length === 2) return rest[1];
+function parseOut(remainingArgs: string[]): string | null | false {
+  if (remainingArgs.length === 0) return null;
+  if (
+    remainingArgs[0] === '--out' &&
+    remainingArgs[1] !== undefined &&
+    remainingArgs.length === 2
+  ) {
+    return remainingArgs[1];
+  }
   return false;
 }
 
-function summary(graph: UrbanGraph): string {
-  const s = graph.stats;
-  const layers = Object.entries(s.edgesByLayer)
+function formatSummary(graph: UrbanGraph): string {
+  const stats = graph.stats;
+  const layerCounts = Object.entries(stats.edgesByLayer)
     .map(([layer, count]) => `${layer} ${count}`)
     .join(', ');
-  return `${graph.source}: nodes ${s.nodes}, edges ${s.edges} (${layers}), intersections ${s.intersections}, warnings ${graph.warnings.length}\n`;
+  return `${graph.source}: nodes ${stats.nodes}, edges ${stats.edges} (${layerCounts}), intersections ${stats.intersections}, warnings ${graph.warnings.length}\n`;
 }
 
-function isMainEntry(): boolean {
-  const entry = process.argv[1];
-  if (!entry) return false;
+export function isMainEntry(entryPath: string | undefined, moduleUrl: string): boolean {
+  if (!entryPath) return false;
   try {
-    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(entry);
+    return realpathSync(fileURLToPath(moduleUrl)) === realpathSync(entryPath);
   } catch {
     return false;
   }
 }
 
-/* v8 ignore start -- program entry, covered by the "runs as a program" test in a child process */
-if (isMainEntry()) {
-  process.exitCode = main(process.argv.slice(2), {
-    readFile: (path) => readFileSync(path, 'utf8'),
-    writeFile: (path, text) => writeFileSync(path, text),
+export function createNodeCliIo(): CliIo {
+  return {
+    readFile: (filePath) => readFileSync(filePath, 'utf8'),
+    writeFile: (filePath, text) => writeFileSync(filePath, text),
     stdout: (text) => process.stdout.write(text),
     stderr: (text) => process.stderr.write(text),
-  });
+  };
 }
-/* v8 ignore stop */
+
+export function runCliIfDirect(
+  argv: string[] = process.argv,
+  moduleUrl: string = import.meta.url,
+  cliIo: CliIo = createNodeCliIo(),
+): number | undefined {
+  if (!isMainEntry(argv[1], moduleUrl)) return undefined;
+  const exitCode = main(argv.slice(2), cliIo);
+  process.exitCode = exitCode;
+  return exitCode;
+}
+
+runCliIfDirect();

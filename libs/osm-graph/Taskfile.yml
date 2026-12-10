@@ -1,8 +1,5 @@
 version: '3'
 
-# libs/osm-graph: T01 OSM XML parser and urban graph.
-# Runs on its own: `task check` here needs nothing outside this folder.
-
 vars:
   FIXTURE: fixtures/corridor.osm
   OUT: '{{.OUT | default "out/corridor.graph.json"}}'

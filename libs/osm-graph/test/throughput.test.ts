@@ -2,22 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { buildUrbanGraph } from '../src/graph.ts';
 import { parseOsm } from '../src/osm.ts';
 
-// A synthetic street grid: 20,000 ways of 6 nodes, 100,000 nodes in total.
 function gridXml(): string {
   const parts: string[] = ['<?xml version="1.0"?>\n<osm version="0.6">\n'];
   const waysCount = 20_000;
-  const perWay = 5; // 5 own nodes per way, plus a shared node from the next way
-  for (let n = 0; n < waysCount * perWay; n++) {
-    const lat = (53 + (n % 1000) * 0.0001).toFixed(7);
-    const lon = (-113 + Math.floor(n / 1000) * 0.0001).toFixed(7);
+  const nodesPerWay = 5;
+  for (let nodeIndex = 0; nodeIndex < waysCount * nodesPerWay; nodeIndex++) {
+    const lat = (53 + (nodeIndex % 1000) * 0.0001).toFixed(7);
+    const lon = (-113 + Math.floor(nodeIndex / 1000) * 0.0001).toFixed(7);
     parts.push(
-      `<node id="${n + 1}" lat="${lat}" lon="${lon}"><tag k="note" v="n&amp;${n}"/></node>\n`,
+      `<node id="${nodeIndex + 1}" lat="${lat}" lon="${lon}"><tag k="note" v="n&amp;${nodeIndex}"/></node>\n`,
     );
   }
-  for (let w = 0; w < waysCount; w++) {
-    parts.push(`<way id="${w + 1}">`);
-    for (let k = 0; k < perWay; k++) parts.push(`<nd ref="${w * perWay + k + 1}"/>`);
-    parts.push(`<nd ref="${((w + 1) % waysCount) * perWay + 1}"/>`);
+  for (let wayIndex = 0; wayIndex < waysCount; wayIndex++) {
+    parts.push(`<way id="${wayIndex + 1}">`);
+    for (let offsetIndex = 0; offsetIndex < nodesPerWay; offsetIndex++) {
+      parts.push(`<nd ref="${wayIndex * nodesPerWay + offsetIndex + 1}"/>`);
+    }
+    parts.push(`<nd ref="${((wayIndex + 1) % waysCount) * nodesPerWay + 1}"/>`);
     parts.push(`<tag k="highway" v="residential"/><tag k="lanes" v="2"/></way>\n`);
   }
   parts.push('</osm>\n');

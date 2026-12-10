@@ -1,4 +1,3 @@
-// OSM document model: nodes, ways and relations read from OSM XML.
 import { parseXml, type XmlElement } from './xml.ts';
 
 export type Tags = Record<string, string>;
@@ -46,62 +45,62 @@ export function parseOsm(text: string): OsmDocument {
   const root = parseXml(text);
   if (root.name !== 'osm') throw new Error(`root element must be <osm>, found <${root.name}>`);
 
-  const doc: OsmDocument = { bounds: null, nodes: new Map(), ways: [], relations: [] };
-  for (const el of root.children) {
-    switch (el.name) {
+  const osmDocument: OsmDocument = { bounds: null, nodes: new Map(), ways: [], relations: [] };
+  for (const element of root.children) {
+    switch (element.name) {
       case 'bounds':
-        doc.bounds = readBounds(el);
+        osmDocument.bounds = readBounds(element);
         break;
       case 'node': {
-        const node = readNode(el);
-        doc.nodes.set(node.id, node);
+        const node = readNode(element);
+        osmDocument.nodes.set(node.id, node);
         break;
       }
       case 'way':
-        doc.ways.push(readWay(el));
+        osmDocument.ways.push(readWay(element));
         break;
       case 'relation':
-        doc.relations.push(readRelation(el));
+        osmDocument.relations.push(readRelation(element));
         break;
       default:
-        break; // unknown elements are skipped
+        break;
     }
   }
-  return doc;
+  return osmDocument;
 }
 
-function readBounds(el: XmlElement): OsmBounds {
+function readBounds(element: XmlElement): OsmBounds {
   return {
-    minLat: Number(el.attrs.minlat),
-    minLon: Number(el.attrs.minlon),
-    maxLat: Number(el.attrs.maxlat),
-    maxLon: Number(el.attrs.maxlon),
+    minLat: Number(element.attrs.minlat),
+    minLon: Number(element.attrs.minlon),
+    maxLat: Number(element.attrs.maxlat),
+    maxLon: Number(element.attrs.maxlon),
   };
 }
 
-function readNode(el: XmlElement): OsmNode {
-  const id = requireId(el, 'node');
+function readNode(element: XmlElement): OsmNode {
+  const id = requireId(element, 'node');
   return {
     id,
-    lat: readCoordinate(el, 'lat', 90, id),
-    lon: readCoordinate(el, 'lon', 180, id),
-    tags: readTags(el),
+    lat: readCoordinate(element, 'lat', 90, id),
+    lon: readCoordinate(element, 'lon', 180, id),
+    tags: readTags(element),
   };
 }
 
-function readWay(el: XmlElement): OsmWay {
-  const id = requireId(el, 'way');
+function readWay(element: XmlElement): OsmWay {
+  const id = requireId(element, 'way');
   const nodeRefs: string[] = [];
-  for (const child of el.children) {
+  for (const child of element.children) {
     if (child.name === 'nd' && child.attrs.ref !== undefined) nodeRefs.push(child.attrs.ref);
   }
-  return { id, nodeRefs, tags: readTags(el) };
+  return { id, nodeRefs, tags: readTags(element) };
 }
 
-function readRelation(el: XmlElement): OsmRelation {
-  const id = requireId(el, 'relation');
+function readRelation(element: XmlElement): OsmRelation {
+  const id = requireId(element, 'relation');
   const members: OsmMember[] = [];
-  for (const child of el.children) {
+  for (const child of element.children) {
     if (child.name !== 'member') continue;
     members.push({
       type: child.attrs.type ?? '',
@@ -109,32 +108,38 @@ function readRelation(el: XmlElement): OsmRelation {
       role: child.attrs.role ?? '',
     });
   }
-  return { id, members, tags: readTags(el) };
+  return { id, members, tags: readTags(element) };
 }
 
-function readTags(el: XmlElement): Tags {
+function readTags(element: XmlElement): Tags {
   const tags: Tags = {};
-  for (const child of el.children) {
-    if (child.name === 'tag' && child.attrs.k !== undefined)
+  for (const child of element.children) {
+    if (child.name === 'tag' && child.attrs.k !== undefined) {
       tags[child.attrs.k] = child.attrs.v ?? '';
+    }
   }
   return tags;
 }
 
-function requireId(el: XmlElement, kind: string): string {
-  const id = el.attrs.id;
+function requireId(element: XmlElement, kind: string): string {
+  const id = element.attrs.id;
   if (id === undefined || id === '') {
-    throw new Error(`${kind} at line ${el.line} has no id`);
+    throw new Error(`${kind} at line ${element.line} has no id`);
   }
   return id;
 }
 
-function readCoordinate(el: XmlElement, key: 'lat' | 'lon', limit: number, id: string): number {
-  const raw = el.attrs[key];
-  const trimmed = raw?.trim();
-  const value = trimmed === undefined || trimmed === '' ? NaN : Number(trimmed);
-  if (!Number.isFinite(value) || Math.abs(value) > limit) {
-    throw new Error(`node ${id} has an invalid ${key} (${raw ?? 'missing'})`);
+function readCoordinate(
+  element: XmlElement,
+  key: 'lat' | 'lon',
+  limit: number,
+  nodeId: string,
+): number {
+  const rawValue = element.attrs[key];
+  const trimmedValue = rawValue?.trim();
+  const coordinate = trimmedValue === undefined || trimmedValue === '' ? NaN : Number(trimmedValue);
+  if (!Number.isFinite(coordinate) || Math.abs(coordinate) > limit) {
+    throw new Error(`node ${nodeId} has an invalid ${key} (${rawValue ?? 'missing'})`);
   }
-  return value;
+  return coordinate;
 }

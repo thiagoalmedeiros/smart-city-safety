@@ -2,86 +2,125 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
-import { main, type CliIo } from '../src/cli.ts';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { describe, expect, it, vi } from 'vitest';
+import { isMainEntry, main, runCliIfDirect, type CliIo } from '../src/cli.ts';
 
 const FIXTURE = fileURLToPath(new URL('../fixtures/corridor.osm', import.meta.url));
-const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+const CLI_PATH = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+const CLI_URL = pathToFileURL(CLI_PATH).href;
 
-function fakeIo(files: Record<string, string> = {}) {
-  const out: string[] = [];
-  const err: string[] = [];
-  const written: Record<string, string> = {};
-  const io: CliIo = {
-    readFile: (path) => {
-      if (path === FIXTURE) return readFileSync(FIXTURE, 'utf8');
-      const text = files[path];
-      if (text === undefined) throw new Error(`ENOENT: no such file, open '${path}'`);
+function createFakeIo(files: Record<string, string> = {}) {
+  const stdoutChunks: string[] = [];
+  const stderrChunks: string[] = [];
+  const writtenFiles: Record<string, string> = {};
+  const cliIo: CliIo = {
+    readFile: (filePath) => {
+      if (filePath === FIXTURE) return readFileSync(FIXTURE, 'utf8');
+      const text = files[filePath];
+      if (text === undefined) throw new Error(`ENOENT: no such file, open '${filePath}'`);
       return text;
     },
-    writeFile: (path, text) => {
-      written[path] = text;
+    writeFile: (filePath, text) => {
+      writtenFiles[filePath] = text;
     },
-    stdout: (text) => out.push(text),
-    stderr: (text) => err.push(text),
+    stdout: (text) => stdoutChunks.push(text),
+    stderr: (text) => stderrChunks.push(text),
   };
-  return { io, out, err, written };
+  return { cliIo, stdoutChunks, stderrChunks, writtenFiles };
 }
 
 describe('osm-graph command line', () => {
   it('REQ-OSM-015 build writes the graph JSON to stdout and a summary to stderr', () => {
-    const { io, out, err } = fakeIo();
-    expect(main(['build', FIXTURE], io)).toBe(0);
-    const graph = JSON.parse(out.join(''));
+    const { cliIo, stdoutChunks, stderrChunks } = createFakeIo();
+    expect(main(['build', FIXTURE], cliIo)).toBe(0);
+    const graph = JSON.parse(stdoutChunks.join(''));
     expect(graph.schema).toBe('urban-graph/1');
     expect(graph.source).toBe('corridor.osm');
-    expect(err.join('')).toMatch(
+    expect(stderrChunks.join('')).toMatch(
       /nodes \d+, edges \d+ \(road \d+, bike \d+, crosswalk \d+, sidewalk \d+, rail \d+\), intersections 12, warnings 0/,
     );
   });
 
   it('REQ-OSM-015 build --out writes the graph to a file', () => {
-    const { io, out, written } = fakeIo();
-    expect(main(['build', FIXTURE, '--out', '/tmp/x.json'], io)).toBe(0);
-    expect(out).toEqual([]);
-    expect(JSON.parse(written['/tmp/x.json']!).stats.intersections).toBe(12);
+    const { cliIo, stdoutChunks, writtenFiles } = createFakeIo();
+    expect(main(['build', FIXTURE, '--out', '/tmp/output.json'], cliIo)).toBe(0);
+    expect(stdoutChunks).toEqual([]);
+    expect(JSON.parse(writtenFiles['/tmp/output.json']!).stats.intersections).toBe(12);
   });
 
   it('REQ-OSM-015 summary prints only the summary', () => {
-    const { io, out, err } = fakeIo();
-    expect(main(['summary', FIXTURE], io)).toBe(0);
-    expect(out.join('')).toMatch(/intersections 12/);
-    expect(err).toEqual([]);
+    const { cliIo, stdoutChunks, stderrChunks } = createFakeIo();
+    expect(main(['summary', FIXTURE], cliIo)).toBe(0);
+    expect(stdoutChunks.join('')).toMatch(/intersections 12/);
+    expect(stderrChunks).toEqual([]);
   });
 
   it('REQ-OSM-015 exits 1 with a message for a missing file, bad XML or bad usage', () => {
-    const missing = fakeIo();
-    expect(main(['build', 'nope.osm'], missing.io)).toBe(1);
-    expect(missing.err.join('')).toMatch(/ENOENT/);
+    const missing = createFakeIo();
+    expect(main(['build', 'nope.osm'], missing.cliIo)).toBe(1);
+    expect(missing.stderrChunks.join('')).toMatch(/ENOENT/);
 
-    const broken = fakeIo({ 'bad.osm': '<osm><node id="1" lat="1" lon="1"></osm>' });
-    expect(main(['build', 'bad.osm'], broken.io)).toBe(1);
-    expect(broken.err.join('')).toMatch(/line 1/);
+    const broken = createFakeIo({ 'bad.osm': '<osm><node id="1" lat="1" lon="1"></osm>' });
+    expect(main(['build', 'bad.osm'], broken.cliIo)).toBe(1);
+    expect(broken.stderrChunks.join('')).toMatch(/line 1/);
 
     for (const argv of [
       [],
-      ['explode', 'a.osm'],
+      ['explode', 'sample.osm'],
       ['build'],
       ['build', FIXTURE, '--out'],
-      ['summary', FIXTURE, '--out', 'x'],
+      ['summary', FIXTURE, '--out', 'output.json'],
     ]) {
-      const usage = fakeIo();
-      expect(main(argv, usage.io), argv.join(' ')).toBe(1);
-      expect(usage.err.join('')).toMatch(/usage: osm-graph/);
+      const usage = createFakeIo();
+      expect(main(argv, usage.cliIo), argv.join(' ')).toBe(1);
+      expect(usage.stderrChunks.join('')).toMatch(/usage: osm-graph/);
+    }
+  });
+
+  it('REQ-OSM-015 runs direct and non-direct entry helpers with node I/O', () => {
+    const tempDirectory = mkdtempSync(join(tmpdir(), 'osm-graph-direct-'));
+    const previousExitCode = process.exitCode;
+    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    try {
+      expect(isMainEntry(undefined, CLI_URL)).toBe(false);
+      expect(isMainEntry('', CLI_URL)).toBe(false);
+      expect(isMainEntry(join(tempDirectory, 'missing.ts'), CLI_URL)).toBe(false);
+      expect(isMainEntry(FIXTURE, CLI_URL)).toBe(false);
+      expect(isMainEntry(CLI_PATH, CLI_URL)).toBe(true);
+
+      expect(runCliIfDirect([process.execPath], CLI_URL)).toBeUndefined();
+      expect(
+        runCliIfDirect([process.execPath, FIXTURE, 'summary', FIXTURE], CLI_URL),
+      ).toBeUndefined();
+
+      const outputFile = join(tempDirectory, 'graph.json');
+      expect(
+        runCliIfDirect(
+          [process.execPath, CLI_PATH, 'build', FIXTURE, '--out', outputFile],
+          CLI_URL,
+        ),
+      ).toBe(0);
+      expect(process.exitCode).toBe(0);
+      expect(JSON.parse(readFileSync(outputFile, 'utf8')).schema).toBe('urban-graph/1');
+      expect(stderrSpy).toHaveBeenCalled();
+
+      expect(runCliIfDirect([process.execPath, CLI_PATH, 'summary', FIXTURE], CLI_URL)).toBe(0);
+      expect(stdoutSpy).toHaveBeenCalled();
+    } finally {
+      stdoutSpy.mockRestore();
+      stderrSpy.mockRestore();
+      process.exitCode = previousExitCode;
+      rmSync(tempDirectory, { recursive: true, force: true });
     }
   });
 
   it('REQ-OSM-015 runs as a program and sets its exit code', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'osm-graph-'));
+    const tempDirectory = mkdtempSync(join(tmpdir(), 'osm-graph-'));
     try {
-      const outFile = join(dir, 'graph.json');
-      const run = (entry: string, args: string[]) =>
+      const outputFile = join(tempDirectory, 'graph.json');
+      const runCliProcess = (entry: string, args: string[]) =>
         execFileSync(
           process.execPath,
           ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', entry, ...args],
@@ -90,15 +129,17 @@ describe('osm-graph command line', () => {
             stdio: ['ignore', 'pipe', 'pipe'],
           },
         );
-      run(CLI, ['build', FIXTURE, '--out', outFile]);
-      expect(JSON.parse(readFileSync(outFile, 'utf8')).schema).toBe('urban-graph/1');
-      expect(() => run(CLI, ['build', join(dir, 'missing.osm')])).toThrow(/Command failed/);
+      runCliProcess(CLI_PATH, ['build', FIXTURE, '--out', outputFile]);
+      expect(JSON.parse(readFileSync(outputFile, 'utf8')).schema).toBe('urban-graph/1');
+      expect(() => runCliProcess(CLI_PATH, ['build', join(tempDirectory, 'missing.osm')])).toThrow(
+        /Command failed/,
+      );
 
-      const link = join(dir, 'osm-graph');
-      symlinkSync(CLI, link);
-      expect(run(link, ['summary', FIXTURE])).toMatch(/intersections 12/);
+      const symlinkPath = join(tempDirectory, 'osm-graph');
+      symlinkSync(CLI_PATH, symlinkPath);
+      expect(runCliProcess(symlinkPath, ['summary', FIXTURE])).toMatch(/intersections 12/);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(tempDirectory, { recursive: true, force: true });
     }
   });
 });

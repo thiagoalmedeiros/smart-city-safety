@@ -6,7 +6,7 @@ describe('parseXml', () => {
     const root = parseXml(`<a x="1" y='two'><b/><c z="3"></c></a>`);
     expect(root.name).toBe('a');
     expect(root.attrs).toEqual({ x: '1', y: 'two' });
-    expect(root.children.map((c) => c.name)).toEqual(['b', 'c']);
+    expect(root.children.map((child) => child.name)).toEqual(['b', 'c']);
     expect(root.children[1]?.attrs).toEqual({ z: '3' });
   });
 
@@ -15,7 +15,7 @@ describe('parseXml', () => {
       `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE osm>\n<!-- a <fake> tag -->\n<osm>\n  <![CDATA[ <not-a-tag/> ]]>\n  <node/>\n</osm>\n`,
     );
     expect(root.name).toBe('osm');
-    expect(root.children.map((c) => c.name)).toEqual(['node']);
+    expect(root.children.map((child) => child.name)).toEqual(['node']);
   });
 
   it('REQ-OSM-004 decodes named and numeric entities in attribute values', () => {

@@ -21,9 +21,9 @@ function validGraph(): UrbanGraph {
   return buildUrbanGraph(parseOsm(xml), { source: 'test.osm' });
 }
 
-function mutate(fn: (g: Record<string, unknown>) => void): unknown {
+function mutateGraph(mutator: (graphRecord: Record<string, unknown>) => void): unknown {
   const copy = structuredClone(validGraph()) as unknown as Record<string, unknown>;
-  fn(copy);
+  mutator(copy);
   return copy;
 }
 
@@ -39,18 +39,18 @@ describe('public ESM exports and validateUrbanGraph', () => {
     expect(typeof buildUrbanGraph).toBe('function');
     expect(typeof validateUrbanGraph).toBe('function');
 
-    const pkg = JSON.parse(
+    const packageJson = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as Record<string, unknown>;
-    expect(pkg.main).toBe('./dist/index.js');
-    expect(pkg.types).toBe('./dist/index.d.ts');
-    expect(pkg.exports).toEqual({
+    expect(packageJson.main).toBe('./dist/index.js');
+    expect(packageJson.types).toBe('./dist/index.d.ts');
+    expect(packageJson.exports).toEqual({
       '.': {
         types: './dist/index.d.ts',
         default: './dist/index.js',
       },
     });
-    expect(pkg.files).toEqual(['dist']);
+    expect(packageJson.files).toEqual(['dist']);
   });
 
   it('REQ-OSM-013 validates a well-formed urban-graph/1 document', () => {
@@ -62,40 +62,56 @@ describe('public ESM exports and validateUrbanGraph', () => {
     expect(() => validateUrbanGraph(null)).toThrow(/not an object/);
     expect(() => validateUrbanGraph([])).toThrow(/not an object/);
     expect(() => validateUrbanGraph('bad')).toThrow(/not an object/);
-    expect(() => validateUrbanGraph(mutate((g) => (g.schema = 'urban-graph/2')))).toThrow(
-      /expected schema urban-graph\/1/,
-    );
+    expect(() =>
+      validateUrbanGraph(mutateGraph((graphRecord) => (graphRecord.schema = 'urban-graph/2'))),
+    ).toThrow(/expected schema urban-graph\/1/);
     expect(() => validateUrbanGraph({ schema: 'urban-graph/1' })).toThrow(/nodes and edges/);
   });
 
   it('REQ-OSM-013 rejects null/non-object entries, duplicate IDs and bad node coordinates', () => {
-    expect(() => validateUrbanGraph(mutate((g) => ((g.nodes as unknown[])[0] = null)))).toThrow(
-      /node must be an object/,
-    );
     expect(() =>
-      validateUrbanGraph(mutate((g) => ((g.nodes as Record<string, unknown>[])[0]!.id = ''))),
+      validateUrbanGraph(
+        mutateGraph((graphRecord) => ((graphRecord.nodes as unknown[])[0] = null)),
+      ),
+    ).toThrow(/node must be an object/);
+    expect(() =>
+      validateUrbanGraph(
+        mutateGraph(
+          (graphRecord) => ((graphRecord.nodes as Record<string, unknown>[])[0]!.id = ''),
+        ),
+      ),
     ).toThrow(/missing id/);
     expect(() =>
       validateUrbanGraph(
-        mutate((g) => {
-          const nodes = g.nodes as Record<string, unknown>[];
+        mutateGraph((graphRecord) => {
+          const nodes = graphRecord.nodes as Record<string, unknown>[];
           nodes.push({ ...nodes[0] });
         }),
       ),
     ).toThrow(/duplicate node id/);
     expect(() =>
-      validateUrbanGraph(mutate((g) => ((g.nodes as Record<string, unknown>[])[0]!.x = Infinity))),
+      validateUrbanGraph(
+        mutateGraph(
+          (graphRecord) => ((graphRecord.nodes as Record<string, unknown>[])[0]!.x = Infinity),
+        ),
+      ),
     ).toThrow(/bad coordinate/);
-    expect(() => validateUrbanGraph(mutate((g) => ((g.edges as unknown[])[0] = null)))).toThrow(
-      /edge must be an object/,
-    );
     expect(() =>
-      validateUrbanGraph(mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.id = ''))),
+      validateUrbanGraph(
+        mutateGraph((graphRecord) => ((graphRecord.edges as unknown[])[0] = null)),
+      ),
+    ).toThrow(/edge must be an object/);
+    expect(() =>
+      validateUrbanGraph(
+        mutateGraph(
+          (graphRecord) => ((graphRecord.edges as Record<string, unknown>[])[0]!.id = ''),
+        ),
+      ),
     ).toThrow(/missing id/);
     expect(() =>
       validateUrbanGraph(
-        mutate((g) => {
-          const edges = g.edges as Record<string, unknown>[];
+        mutateGraph((graphRecord) => {
+          const edges = graphRecord.edges as Record<string, unknown>[];
           edges.push({ ...edges[0] });
         }),
       ),
@@ -105,37 +121,61 @@ describe('public ESM exports and validateUrbanGraph', () => {
   it('REQ-OSM-013 rejects unknown layers/nodes, non-finite/negative lengths, bad shapes and missing road', () => {
     expect(() =>
       validateUrbanGraph(
-        mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.layer = 'canal')),
+        mutateGraph(
+          (graphRecord) => ((graphRecord.edges as Record<string, unknown>[])[0]!.layer = 'canal'),
+        ),
       ),
     ).toThrow(/unknown layer canal/);
     expect(() =>
       validateUrbanGraph(
-        mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.to = 'missing')),
+        mutateGraph(
+          (graphRecord) => ((graphRecord.edges as Record<string, unknown>[])[0]!.to = 'missing'),
+        ),
       ),
     ).toThrow(/unknown node missing/);
     expect(() =>
       validateUrbanGraph(
-        mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.lengthM = Infinity)),
+        mutateGraph(
+          (graphRecord) =>
+            ((graphRecord.edges as Record<string, unknown>[])[0]!.lengthM = Infinity),
+        ),
       ),
     ).toThrow(/bad length/);
     expect(() =>
-      validateUrbanGraph(mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.lengthM = -1))),
+      validateUrbanGraph(
+        mutateGraph(
+          (graphRecord) => ((graphRecord.edges as Record<string, unknown>[])[0]!.lengthM = -1),
+        ),
+      ),
     ).toThrow(/bad length/);
     expect(() =>
       validateUrbanGraph(
-        mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.shape = [[0, 0]])),
+        mutateGraph(
+          (graphRecord) => ((graphRecord.edges as Record<string, unknown>[])[0]!.shape = [[0, 0]]),
+        ),
       ),
     ).toThrow(/bad shape/);
     expect(() =>
       validateUrbanGraph(
-        mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.shape = [null, [1, 1]])),
+        mutateGraph(
+          (graphRecord) =>
+            ((graphRecord.edges as Record<string, unknown>[])[0]!.shape = [null, [1, 1]]),
+        ),
       ),
     ).toThrow(/bad shape/);
     expect(() =>
-      validateUrbanGraph(mutate((g) => ((g.edges as Record<string, unknown>[])[0]!.road = null))),
+      validateUrbanGraph(
+        mutateGraph(
+          (graphRecord) => ((graphRecord.edges as Record<string, unknown>[])[0]!.road = null),
+        ),
+      ),
     ).toThrow(/missing road attributes/);
     expect(() =>
-      validateUrbanGraph(mutate((g) => delete (g.edges as Record<string, unknown>[])[0]!.road)),
+      validateUrbanGraph(
+        mutateGraph(
+          (graphRecord) => delete (graphRecord.edges as Record<string, unknown>[])[0]!.road,
+        ),
+      ),
     ).toThrow(/missing road attributes/);
   });
 });

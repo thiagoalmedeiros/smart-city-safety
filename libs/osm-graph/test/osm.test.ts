@@ -26,15 +26,15 @@ const SAMPLE = `<?xml version="1.0"?>
 
 describe('parseOsm', () => {
   it('REQ-OSM-001 reads node ids, coordinates and tags', () => {
-    const doc = parseOsm(SAMPLE);
-    expect(doc.nodes.size).toBe(3);
-    expect(doc.nodes.get('1')).toEqual({
+    const osmDocument = parseOsm(SAMPLE);
+    expect(osmDocument.nodes.size).toBe(3);
+    expect(osmDocument.nodes.get('1')).toEqual({
       id: '1',
       lat: 53.01,
       lon: -112.99,
       tags: { highway: 'traffic_signals' },
     });
-    expect(doc.nodes.get('-3')).toMatchObject({ lat: 53.03, lon: -112.97, tags: {} });
+    expect(osmDocument.nodes.get('-3')).toMatchObject({ lat: 53.03, lon: -112.97, tags: {} });
   });
 
   it('REQ-OSM-001 rejects a node with a missing or out-of-range coordinate', () => {
@@ -57,8 +57,8 @@ describe('parseOsm', () => {
   });
 
   it('REQ-OSM-002 reads ways with node order and tags', () => {
-    const doc = parseOsm(SAMPLE);
-    expect(doc.ways).toEqual([
+    const osmDocument = parseOsm(SAMPLE);
+    expect(osmDocument.ways).toEqual([
       {
         id: '10',
         nodeRefs: ['2', '1', '-3'],
@@ -68,8 +68,8 @@ describe('parseOsm', () => {
   });
 
   it('REQ-OSM-003 reads relations with members and tags', () => {
-    const doc = parseOsm(SAMPLE);
-    expect(doc.relations).toEqual([
+    const osmDocument = parseOsm(SAMPLE);
+    expect(osmDocument.relations).toEqual([
       {
         id: '100',
         members: [
@@ -82,8 +82,13 @@ describe('parseOsm', () => {
   });
 
   it('REQ-OSM-004 skips unknown elements and reads the bounds when present', () => {
-    const doc = parseOsm(SAMPLE);
-    expect(doc.bounds).toEqual({ minLat: 53.0, minLon: -113.0, maxLat: 53.1, maxLon: -112.9 });
+    const osmDocument = parseOsm(SAMPLE);
+    expect(osmDocument.bounds).toEqual({
+      minLat: 53.0,
+      minLon: -113.0,
+      maxLat: 53.1,
+      maxLon: -112.9,
+    });
     expect(parseOsm('<osm/>').bounds).toBeNull();
   });
 

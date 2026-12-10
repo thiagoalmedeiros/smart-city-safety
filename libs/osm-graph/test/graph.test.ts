@@ -4,12 +4,6 @@ import { haversineM } from '../src/geo.ts';
 import { parseOsm } from '../src/osm.ts';
 import { osmXml, type TestWay } from './helpers.ts';
 
-// A small block, in metres:
-//   main road  1(-100,0) 12(-50,0) 2(0,0) 6(50,0) 3(100,0), west to east
-//   side road  4(0,-100) 2 5(0,100), south to north: meets main at 2
-//   tram       11(-50,-100) 12 13(-50,100): crosses main at 12
-//   crosswalk  7(50,-10) 6 8(50,10): crosses main at 6
-//   sidewalk   9(-100,10) 8 10(100,10): north side, meets the crosswalk at 8
 const NODES: Record<string, [number, number]> = {
   '1': [-100, 0],
   '12': [-50, 0],
@@ -43,7 +37,7 @@ function build(nodes = NODES, ways = WAYS): UrbanGraph {
 }
 
 function edgesOf(graph: UrbanGraph, wayId: string): string[] {
-  return graph.edges.filter((e) => e.wayId === wayId).map((e) => e.nodes.join('-'));
+  return graph.edges.filter((edge) => edge.wayId === wayId).map((edge) => edge.nodes.join('-'));
 }
 
 describe('buildUrbanGraph', () => {
@@ -59,8 +53,8 @@ describe('buildUrbanGraph', () => {
 
   it('REQ-OSM-009 gives each edge its layer, id, endpoints and attributes', () => {
     const graph = build();
-    const main = graph.edges.find((e) => e.id === 'w100:1');
-    expect(main).toMatchObject({
+    const mainEdge = graph.edges.find((edge) => edge.id === 'w100:1');
+    expect(mainEdge).toMatchObject({
       wayId: '100',
       layer: 'road',
       from: '12',
@@ -74,25 +68,30 @@ describe('buildUrbanGraph', () => {
         sidewalk: 'both',
       },
     });
-    expect(graph.edges.find((e) => e.id === 'w103:0')).toMatchObject({
+    expect(graph.edges.find((edge) => edge.id === 'w103:0')).toMatchObject({
       layer: 'crosswalk',
       road: null,
     });
   });
 
   it('REQ-OSM-009 measures edge length along the shape within 0.1% of haversine', () => {
-    const doc = parseOsm(osmXml(NODES, WAYS));
-    const graph = buildUrbanGraph(doc, { source: 'block.osm' });
+    const osmDocument = parseOsm(osmXml(NODES, WAYS));
+    const graph = buildUrbanGraph(osmDocument, { source: 'block.osm' });
     for (const edge of graph.edges) {
-      let expected = 0;
-      for (let i = 1; i < edge.nodes.length; i++) {
-        const a = doc.nodes.get(edge.nodes[i - 1]!)!;
-        const b = doc.nodes.get(edge.nodes[i]!)!;
-        expected += haversineM(a.lat, a.lon, b.lat, b.lon);
+      let expectedLength = 0;
+      for (let index = 1; index < edge.nodes.length; index++) {
+        const previousNode = osmDocument.nodes.get(edge.nodes[index - 1]!)!;
+        const currentNode = osmDocument.nodes.get(edge.nodes[index]!)!;
+        expectedLength += haversineM(
+          previousNode.lat,
+          previousNode.lon,
+          currentNode.lat,
+          currentNode.lon,
+        );
       }
-      expect(Math.abs(edge.lengthM - expected) / expected).toBeLessThan(0.001);
+      expect(Math.abs(edge.lengthM - expectedLength) / expectedLength).toBeLessThan(0.001);
     }
-    expect(graph.edges.find((e) => e.id === 'w100:0')!.lengthM).toBeCloseTo(50, 0);
+    expect(graph.edges.find((edge) => edge.id === 'w100:0')!.lengthM).toBeCloseTo(50, 0);
   });
 
   it('REQ-OSM-009 keeps intermediate shape nodes inside one edge', () => {
@@ -102,7 +101,7 @@ describe('buildUrbanGraph', () => {
     expect(graph.edges).toHaveLength(1);
     expect(graph.edges[0]!.nodes).toEqual(['20', '21', '22']);
     expect(graph.edges[0]!.shape).toHaveLength(3);
-    expect(graph.nodes.map((n) => n.id)).toEqual(['20', '22']);
+    expect(graph.nodes.map((node) => node.id)).toEqual(['20', '22']);
   });
 
   it('REQ-OSM-009 disambiguates dual-layer way edge IDs while preserving single-layer IDs', () => {
@@ -113,40 +112,43 @@ describe('buildUrbanGraph', () => {
         { id: '11', refs: ['4', '2', '5'], tags: { highway: 'residential' } },
       ],
     );
-    const dualIds = graph.edges.filter((e) => e.wayId === '10').map((e) => e.id);
+    const dualIds = graph.edges.filter((edge) => edge.wayId === '10').map((edge) => edge.id);
     expect(dualIds).toEqual(['w10:road:0', 'w10:road:1', 'w10:rail:0', 'w10:rail:1']);
-    const singleIds = graph.edges.filter((e) => e.wayId === '11').map((e) => e.id);
+    const singleIds = graph.edges.filter((edge) => edge.wayId === '11').map((edge) => edge.id);
     expect(singleIds).toEqual(['w11:0', 'w11:1']);
-    expect(new Set(graph.edges.map((e) => e.id)).size).toBe(graph.edges.length);
+    expect(new Set(graph.edges.map((edge) => edge.id)).size).toBe(graph.edges.length);
   });
 
   it('REQ-OSM-010 marks intersections, crossings and level crossings', () => {
     const graph = build();
-    const node = (id: string) => graph.nodes.find((n) => n.id === id)!;
-    expect(node('2')).toMatchObject({ intersection: true, crossing: false, levelCrossing: false });
-    expect(node('6')).toMatchObject({ intersection: false, crossing: true });
-    expect(node('12')).toMatchObject({ intersection: false, levelCrossing: true });
-    expect(node('8')).toMatchObject({ intersection: false, crossing: false });
+    const findNode = (nodeId: string) => graph.nodes.find((node) => node.id === nodeId)!;
+    expect(findNode('2')).toMatchObject({
+      intersection: true,
+      crossing: false,
+      levelCrossing: false,
+    });
+    expect(findNode('6')).toMatchObject({ intersection: false, crossing: true });
+    expect(findNode('12')).toMatchObject({ intersection: false, levelCrossing: true });
+    expect(findNode('8')).toMatchObject({ intersection: false, crossing: false });
     expect(graph.stats.intersections).toBe(1);
   });
 
   it('REQ-OSM-010 counts three road edge ends on one way as an intersection', () => {
-    // A lollipop: the way returns to node 31, so three road edge ends meet there.
     const graph = build({ '30': [0, 0], '31': [50, 0], '32': [100, 20], '33': [100, -20] }, [
       { id: '300', refs: ['30', '31', '32', '33', '31'], tags: { highway: 'residential' } },
     ]);
-    expect(graph.nodes.find((n) => n.id === '31')!.intersection).toBe(true);
-    expect(graph.nodes.find((n) => n.id === '30')!.intersection).toBe(false);
+    expect(graph.nodes.find((node) => node.id === '31')!.intersection).toBe(true);
+    expect(graph.nodes.find((node) => node.id === '30')!.intersection).toBe(false);
   });
 
   it('REQ-OSM-011 projects nodes to metres around the centre of the bounding box', () => {
     const graph = build();
-    const n5 = graph.nodes.find((n) => n.id === '5')!;
-    const n3 = graph.nodes.find((n) => n.id === '3')!;
-    expect(Math.abs(n5.y - 100)).toBeLessThan(0.5);
-    expect(Math.abs(n5.x)).toBeLessThan(0.5);
-    expect(Math.abs(n3.x - 100)).toBeLessThan(0.5);
-    const edge = graph.edges.find((e) => e.id === 'w100:0')!;
+    const northNode = graph.nodes.find((node) => node.id === '5')!;
+    const eastNode = graph.nodes.find((node) => node.id === '3')!;
+    expect(Math.abs(northNode.y - 100)).toBeLessThan(0.5);
+    expect(Math.abs(northNode.x)).toBeLessThan(0.5);
+    expect(Math.abs(eastNode.x - 100)).toBeLessThan(0.5);
+    const edge = graph.edges.find((candidateEdge) => candidateEdge.id === 'w100:0')!;
     expect(edge.shape[0]![0]).toBeCloseTo(-100, 0);
     expect(edge.shape[1]![0]).toBeCloseTo(-50, 0);
   });
@@ -182,9 +184,9 @@ describe('buildUrbanGraph', () => {
 
   it('REQ-OSM-013 sorts nodes and edges and gives byte-identical JSON for the same input', () => {
     const graph = build();
-    const ids = graph.nodes.map((n) => Number(n.id));
-    expect(ids).toEqual([...ids].sort((a, b) => a - b));
-    expect(graph.edges.map((e) => e.wayId)).toEqual([
+    const numericIds = graph.nodes.map((node) => Number(node.id));
+    expect(numericIds).toEqual([...numericIds].sort((first, second) => first - second));
+    expect(graph.edges.map((edge) => edge.wayId)).toEqual([
       '100',
       '100',
       '100',
@@ -213,16 +215,16 @@ describe('buildUrbanGraph', () => {
       { id: '500', refs: ['1', '2', '3'], tags: { highway: 'residential', railway: 'tram' } },
       { id: '501', refs: ['4', '2', '5'], tags: { highway: 'residential' } },
     ]);
-    expect(graph.edges.filter((e) => e.wayId === '500').map((e) => e.id)).toEqual([
+    expect(graph.edges.filter((edge) => edge.wayId === '500').map((edge) => edge.id)).toEqual([
       'w500:road:0',
       'w500:road:1',
       'w500:rail:0',
       'w500:rail:1',
     ]);
-    expect(graph.edges.filter((e) => e.wayId === '501').map((e) => e.id)).toEqual([
+    expect(graph.edges.filter((edge) => edge.wayId === '501').map((edge) => edge.id)).toEqual([
       'w501:0',
       'w501:1',
     ]);
-    expect(new Set(graph.edges.map((e) => e.id)).size).toBe(graph.edges.length);
+    expect(new Set(graph.edges.map((edge) => edge.id)).size).toBe(graph.edges.length);
   });
 });

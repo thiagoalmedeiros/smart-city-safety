@@ -1,4 +1,3 @@
-// Public ESM entrypoint for @scs/osm-graph.
 export {
   classifyWay,
   LAYERS,
