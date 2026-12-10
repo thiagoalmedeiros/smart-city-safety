@@ -21,3 +21,8 @@ Every part under `libs/*`, `services/*`, and `apps/*` has `package.json`, `packa
 Verification: test
 
 Every part under `libs/*`, `services/*`, and `apps/*` enforces two-way requirement traceability locally inside `test/guardrails.test.ts` against `kb/requirements/` during `task check` and `task test`: every `Verification: test` requirement owned by that part (`REQ-OSM-*` for `libs/osm-graph`, `REQ-SIM-*` for `services/sim`, `REQ-CON-*` for `apps/console`) has at least one covering `it()`/`test()` call, and every `it()`/`test()` title in the part's test suite starts with a valid requirement ID (`REQ-<PART>-*` or `REQ-GRD-*`).
+
+### REQ-GRD-005 Zero deprecated APIs
+Verification: test
+
+TypeScript files in every `libs/*`, `services/*`, and `apps/*` part contain zero usages of `@deprecated` symbols or signatures (`TS6385` and `TS6387` suggestion diagnostics reported by the TypeScript language service across the part's `tsconfig*.json` projects), enforced locally inside each part's `test/guardrails.test.ts`.

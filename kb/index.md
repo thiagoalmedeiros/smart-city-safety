@@ -9,7 +9,7 @@ Notes that explain how the repo is built and why.
 ## Requirements
 
 * [T00 foundation](requirements/t00-foundation.md): parts, root Taskfile, demo, Docker, simulation service (REQ-FND, REQ-SIM).
-* [T00 guardrails](requirements/t00-guardrails.md): per-part local guardrails and traceability run via each part's `task check` and root `task check` (REQ-GRD-001 to 004).
+* [T00 guardrails](requirements/t00-guardrails.md): per-part local guardrails and traceability run via each part's `task check` and root `task check` (REQ-GRD-001 to 005).
 * [T00 console](requirements/t00-console.md): the Smart City Safety operations console (REQ-CON).
 * [T01 OSM XML parser and urban graph](requirements/t01-osm-graph.md): REQ-OSM-001 to 016.
 
