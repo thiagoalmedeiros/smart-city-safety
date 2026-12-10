@@ -80,6 +80,26 @@ describe('simulation', () => {
     expect(sim.summary().agents).toEqual({ vehicle: 2, bike: 0, pedestrian: 0, tram: 0 });
   });
 
+  it('REQ-SIM-005 spawns all agents and routes within connected components on disconnected networks', () => {
+    const points: Record<string, [number, number]> = {};
+    const edges: [string, 'road', string, string][] = [];
+    for (let i = 0; i < 40; i++) {
+      const a = `n${i}a`;
+      const b = `n${i}b`;
+      points[a] = [i * 200, 0];
+      points[b] = [i * 200 + 100, 0];
+      edges.push([`e${i}`, 'road', a, b]);
+    }
+    const disconnected = graphOf(points, edges);
+    const { sim, db } = run(disconnected, { vehicle: 30 }, 17, 10);
+    expect(sim.summary().agents.vehicle).toBe(30);
+    const initialEdges = sim.agents().map((a) => a.edgeId);
+    for (let t = 0; t < 20; t++) sim.step();
+    expect(sim.summary().trips.vehicle).toBe(600);
+    expect(sim.agents().map((a) => a.edgeId)).toEqual(initialEdges);
+    db.close();
+  });
+
   it('REQ-SIM-006 gives the same state hash for the same inputs and a different one for another seed', () => {
     const counts = { vehicle: 20, bike: 8, pedestrian: 15, tram: 2 };
     const hashAfter = (seed: number) => {

@@ -32,6 +32,23 @@ describe('classifyWay', () => {
     expect(classifyWay({ highway: 'steps' })).toEqual(['sidewalk']);
   });
 
+  it('REQ-OSM-006 restricts _link to motorway..tertiary and footway=crossing to footway/path', () => {
+    for (const highway of [
+      'motorway_link',
+      'trunk_link',
+      'primary_link',
+      'secondary_link',
+      'tertiary_link',
+    ]) {
+      expect(classifyWay({ highway }), highway).toEqual(['road']);
+    }
+    for (const highway of ['residential_link', 'service_link', 'unclassified_link']) {
+      expect(classifyWay({ highway }), highway).toEqual([]);
+    }
+    expect(classifyWay({ highway: 'pedestrian', footway: 'crossing' })).toEqual(['sidewalk']);
+    expect(classifyWay({ highway: 'steps', footway: 'crossing' })).toEqual(['sidewalk']);
+  });
+
   it('REQ-OSM-006 recognises rail and allows a way in two layers', () => {
     for (const railway of ['rail', 'tram', 'light_rail', 'subway', 'narrow_gauge']) {
       expect(classifyWay({ railway }), railway).toEqual(['rail']);
@@ -44,6 +61,28 @@ describe('classifyWay', () => {
     expect(classifyWay({ highway: 'proposed' })).toEqual([]);
     expect(classifyWay({ railway: 'abandoned' })).toEqual([]);
     expect(classifyWay({})).toEqual([]);
+  });
+
+  it('REQ-OSM-006 restricts _link to motorway..tertiary and footway=crossing to footway/path', () => {
+    for (const highway of [
+      'motorway_link',
+      'trunk_link',
+      'primary_link',
+      'secondary_link',
+      'tertiary_link',
+    ]) {
+      expect(classifyWay({ highway }), highway).toEqual(['road']);
+    }
+    for (const highway of [
+      'residential_link',
+      'unclassified_link',
+      'living_street_link',
+      'service_link',
+    ]) {
+      expect(classifyWay({ highway }), highway).toEqual([]);
+    }
+    expect(classifyWay({ highway: 'pedestrian', footway: 'crossing' })).toEqual(['sidewalk']);
+    expect(classifyWay({ highway: 'steps', footway: 'crossing' })).toEqual(['sidewalk']);
   });
 });
 
@@ -68,6 +107,67 @@ describe('roadAttributes', () => {
       'lanes:backward': '2',
     });
     expect(r.lanes).toEqual({ forward: 3, backward: 2 });
+  });
+
+  it('REQ-OSM-007 handles lone directional lane tags and keeps closed one-way directions at 0', () => {
+    expect(roadAttributes({ highway: 'primary', 'lanes:forward': '3' }).lanes).toEqual({
+      forward: 3,
+      backward: 1,
+    });
+    expect(roadAttributes({ highway: 'primary', lanes: '5', 'lanes:forward': '3' }).lanes).toEqual({
+      forward: 3,
+      backward: 2,
+    });
+    expect(roadAttributes({ highway: 'primary', 'lanes:backward': '2' }).lanes).toEqual({
+      forward: 1,
+      backward: 2,
+    });
+    expect(roadAttributes({ highway: 'primary', lanes: '5', 'lanes:backward': '2' }).lanes).toEqual(
+      {
+        forward: 3,
+        backward: 2,
+      },
+    );
+    expect(
+      roadAttributes({ highway: 'primary', oneway: 'yes', 'lanes:forward': '3' }).lanes,
+    ).toEqual({
+      forward: 3,
+      backward: 0,
+    });
+    expect(
+      roadAttributes({ highway: 'primary', oneway: 'yes', 'lanes:backward': '2' }).lanes,
+    ).toEqual({
+      forward: 1,
+      backward: 0,
+    });
+    expect(
+      roadAttributes({
+        highway: 'primary',
+        oneway: 'yes',
+        'lanes:forward': '2',
+        'lanes:backward': '1',
+      }).lanes,
+    ).toEqual({
+      forward: 2,
+      backward: 0,
+    });
+    expect(
+      roadAttributes({
+        highway: 'primary',
+        oneway: '-1',
+        'lanes:forward': '2',
+        'lanes:backward': '3',
+      }).lanes,
+    ).toEqual({
+      forward: 0,
+      backward: 3,
+    });
+    expect(
+      roadAttributes({ highway: 'primary', oneway: '-1', 'lanes:forward': '2' }).lanes,
+    ).toEqual({
+      forward: 0,
+      backward: 1,
+    });
   });
 
   it('REQ-OSM-007 splits a lane total by direction', () => {
@@ -99,6 +199,53 @@ describe('roadAttributes', () => {
       forward: 1,
       backward: 1,
     });
+  });
+
+  it('REQ-OSM-007 handles lone directional lane tags and zeros closed one-way directions', () => {
+    expect(roadAttributes({ highway: 'primary', 'lanes:forward': '3' }).lanes).toEqual({
+      forward: 3,
+      backward: 1,
+    });
+    expect(roadAttributes({ highway: 'primary', 'lanes:backward': '2' }).lanes).toEqual({
+      forward: 1,
+      backward: 2,
+    });
+    expect(roadAttributes({ highway: 'primary', lanes: '4', 'lanes:forward': '3' }).lanes).toEqual({
+      forward: 3,
+      backward: 1,
+    });
+    expect(roadAttributes({ highway: 'primary', lanes: '5', 'lanes:backward': '2' }).lanes).toEqual(
+      {
+        forward: 3,
+        backward: 2,
+      },
+    );
+    expect(roadAttributes({ highway: 'primary', lanes: '2', 'lanes:forward': '3' }).lanes).toEqual({
+      forward: 3,
+      backward: 0,
+    });
+    expect(
+      roadAttributes({
+        highway: 'primary',
+        oneway: 'yes',
+        'lanes:forward': '2',
+        'lanes:backward': '3',
+      }).lanes,
+    ).toEqual({ forward: 2, backward: 0 });
+    expect(
+      roadAttributes({ highway: 'primary', oneway: 'yes', 'lanes:backward': '2' }).lanes,
+    ).toEqual({ forward: 1, backward: 0 });
+    expect(
+      roadAttributes({
+        highway: 'primary',
+        oneway: '-1',
+        'lanes:forward': '2',
+        'lanes:backward': '3',
+      }).lanes,
+    ).toEqual({ forward: 0, backward: 3 });
+    expect(
+      roadAttributes({ highway: 'primary', oneway: '-1', 'lanes:forward': '2' }).lanes,
+    ).toEqual({ forward: 0, backward: 1 });
   });
 
   it('REQ-OSM-008 reads painted bike lanes per direction', () => {

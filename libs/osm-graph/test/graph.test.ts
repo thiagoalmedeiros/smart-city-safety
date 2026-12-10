@@ -105,6 +105,21 @@ describe('buildUrbanGraph', () => {
     expect(graph.nodes.map((n) => n.id)).toEqual(['20', '22']);
   });
 
+  it('REQ-OSM-009 disambiguates dual-layer way edge IDs while preserving single-layer IDs', () => {
+    const graph = build(
+      { '1': [0, 0], '2': [50, 0], '3': [100, 0], '4': [50, -50], '5': [50, 50] },
+      [
+        { id: '10', refs: ['1', '2', '3'], tags: { highway: 'residential', railway: 'tram' } },
+        { id: '11', refs: ['4', '2', '5'], tags: { highway: 'residential' } },
+      ],
+    );
+    const dualIds = graph.edges.filter((e) => e.wayId === '10').map((e) => e.id);
+    expect(dualIds).toEqual(['w10:road:0', 'w10:road:1', 'w10:rail:0', 'w10:rail:1']);
+    const singleIds = graph.edges.filter((e) => e.wayId === '11').map((e) => e.id);
+    expect(singleIds).toEqual(['w11:0', 'w11:1']);
+    expect(new Set(graph.edges.map((e) => e.id)).size).toBe(graph.edges.length);
+  });
+
   it('REQ-OSM-010 marks intersections, crossings and level crossings', () => {
     const graph = build();
     const node = (id: string) => graph.nodes.find((n) => n.id === id)!;
@@ -191,5 +206,23 @@ describe('buildUrbanGraph', () => {
     expect(graph.nodes).toEqual([]);
     expect(graph.edges).toEqual([]);
     expect(graph.stats.edges).toBe(0);
+  });
+
+  it('REQ-OSM-009 emits unique layer-qualified edge IDs on multi-layer ways and preserves single-layer IDs', () => {
+    const graph = build({ '1': [-50, 0], '2': [0, 0], '3': [50, 0], '4': [0, -50], '5': [0, 50] }, [
+      { id: '500', refs: ['1', '2', '3'], tags: { highway: 'residential', railway: 'tram' } },
+      { id: '501', refs: ['4', '2', '5'], tags: { highway: 'residential' } },
+    ]);
+    expect(graph.edges.filter((e) => e.wayId === '500').map((e) => e.id)).toEqual([
+      'w500:road:0',
+      'w500:road:1',
+      'w500:rail:0',
+      'w500:rail:1',
+    ]);
+    expect(graph.edges.filter((e) => e.wayId === '501').map((e) => e.id)).toEqual([
+      'w501:0',
+      'w501:1',
+    ]);
+    expect(new Set(graph.edges.map((e) => e.id)).size).toBe(graph.edges.length);
   });
 });

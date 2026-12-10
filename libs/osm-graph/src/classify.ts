@@ -18,10 +18,15 @@ export interface RoadAttributes {
 
 const ROAD_TYPES = new Set([
   'motorway',
+  'motorway_link',
   'trunk',
+  'trunk_link',
   'primary',
+  'primary_link',
   'secondary',
+  'secondary_link',
   'tertiary',
+  'tertiary_link',
   'unclassified',
   'residential',
   'living_street',
@@ -36,11 +41,13 @@ export function classifyWay(tags: Tags): Layer[] {
   const layers: Layer[] = [];
   const highway = tags.highway;
   if (highway !== undefined) {
-    if (ROAD_TYPES.has(highway.replace(/_link$/, ''))) layers.push('road');
+    if (ROAD_TYPES.has(highway)) layers.push('road');
     else if (highway === 'cycleway') layers.push('bike');
     else if (highway === 'path' && tags.bicycle === 'designated') layers.push('bike');
     else if (FOOT_TYPES.has(highway)) {
-      layers.push(tags.footway === 'crossing' ? 'crosswalk' : 'sidewalk');
+      const isCrossing =
+        (highway === 'footway' || highway === 'path') && tags.footway === 'crossing';
+      layers.push(isCrossing ? 'crosswalk' : 'sidewalk');
     }
   }
   if (tags.railway !== undefined && RAIL_TYPES.has(tags.railway)) layers.push('rail');
@@ -74,11 +81,18 @@ function readOneway(tags: Tags, highway: string): Oneway {
 function readLanes(tags: Tags, oneway: Oneway): RoadAttributes['lanes'] {
   const forward = readCount(tags['lanes:forward']);
   const backward = readCount(tags['lanes:backward']);
-  if (forward !== null && backward !== null) return { forward, backward };
-
   const total = readCount(tags.lanes);
-  if (oneway === 1) return { forward: total ?? 1, backward: 0 };
-  if (oneway === -1) return { forward: 0, backward: total ?? 1 };
+
+  if (oneway === 1) return { forward: forward ?? total ?? 1, backward: 0 };
+  if (oneway === -1) return { forward: 0, backward: backward ?? total ?? 1 };
+
+  if (forward !== null && backward !== null) return { forward, backward };
+  if (forward !== null) {
+    return { forward, backward: total === null ? 1 : Math.max(0, total - forward) };
+  }
+  if (backward !== null) {
+    return { forward: total === null ? 1 : Math.max(0, total - backward), backward };
+  }
   if (total === null) return { forward: 1, backward: 1 };
   return { forward: Math.ceil(total / 2), backward: Math.floor(total / 2) };
 }

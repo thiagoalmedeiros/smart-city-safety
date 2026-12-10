@@ -1,111 +1,100 @@
 # Roadmap
 
-**Smart City Safety** is one unified smart-city platform. Every module (LiDAR sensing, perception, safety analytics, assistive navigation, signals and transit, infrastructure auditors, hazard simulation) works on the same city model, writes to the same stores and shows up in the same operations console. Nothing is a separate app.
+**Smart City LiDAR & Video Perception-to-Signal Engine** is one focused core system built on top of the `smart-city-safety` starter codebase: a real-time 3D LiDAR and classical CPU video-processing perception engine wired directly into a closed-loop urban traffic and emergency-vehicle signal controller.
 
-Stack: TypeScript, Node 22, Angular, HTML5 Canvas 2D, Web Workers, SQLite, Playwright. Everything runs offline on a CPU-only Linux machine.
+- **District & traffic scale:** Multi-square-kilometre OpenStreetMap urban district with dozens of signalised intersections, bike lanes, sidewalks, crosswalks, and transit corridors—simulating thousands of vehicles, thousands of pedestrians and cyclists, and active emergency vehicles over multi-hour scenarios (from normal flow through peak rush hour).
+- **Sensor & video scale:** A city-wide network of dozens of street-pole 3D LiDAR sensors and roadside traffic camera streams covering the district's intersections and corridors.
+- **Core hard problems:**
+  1. **Real-time LiDAR + classical CPU video perception under a tight CPU tick budget:** spatial indexing, calibration/deskewing, and 3D voxel subtraction paired with classical CPU video processing (background subtraction, optical flow, ground-plane projection—no ML or GPU) fused into stable multi-object tracks through occlusion.
+  2. **Deterministic replay:** continuous multi-hour runs, mid-run checkpoints, and timeline scrubbing reproduce identical state hashes.
+  3. **Fail-safe closed-loop signal control:** multi-phase signal controller with strict conflict interlocks, perception-driven pedestrian protection for crosswalk near-misses, and coordinated emergency green-wave preemption without causing corridor gridlock.
+- **Stack:** TypeScript, Node 22, Angular 22, HTML5 Canvas 2D, Web Workers, SQLite (`node:sqlite`), `ffmpeg` (offline video handling and WebM replay export), and Playwright. Runs 100% offline on a standard CPU-only Linux desktop—no GPU, no AI/ML or neural-network vision models, no internet, no sound, and no real personal data or real camera footage.
 
-## How the modules fit together
+## How the core fits together
 
 ```
-                         Operations console (apps/console)
-             live map · network · platform · alerts · replay · reports
-                                      ▲
-        ┌──────────────┬──────────────┼──────────────┬──────────────┐
-  Safety analytics  Assistive    Mobility and   Infrastructure   Hazards and
-  near-miss, VRU,   navigation   signals        auditors         resilience
-  school zones      pedestrian   signals, V2X,  sight lines,     egress, flood,
-                    LiDAR guide  emergency,     fire access,     winter, power
-                                 transit,       pavement, ADA,
-                                 parking        clearances, GPR
-        └──────────────┴──────────────┼──────────────┴──────────────┘
-                              Perception: tracking and fusion
-                                      ▲
-               Sensing: LiDAR network · point-cloud store · telemetry store
-                                      ▲
-            City model: urban graph (libs/osm-graph) · city simulation (services/sim)
+                  Operations console (apps/console)
+       live map · LiDAR voxels · camera overlays · tracks · signals · replay
+                                   ▲
+                 Closed-loop control & verification
+        fail-safe signals · LPI/ARE · emergency green wave · deterministic replay
+                                   ▲
+              Multi-sensor fusion & near-miss analytics
+       Kalman + Hungarian tracker · occlusion handoff · PET/TTC near-misses
+                    ▲                             ▲
+           LiDAR core                     Classical CPU video pipeline
+    multi-pole sweeps · deskew       roadside camera feeds · BG subtraction
+    auto-tilt · voxel subtract       optical flow · ground homography
+                    ▲                             ▲
+      Spatial & telemetry stores (binary octree · WAL time-series DB)
+                                   ▲
+         City model: urban graph (libs/osm-graph) · simulation (services/sim)
 ```
 
-* **One city model.** The urban graph is the map every module uses: the simulation moves agents on it, sensors are placed on it, auditors check it, hazards close parts of it.
-* **Shared stores.** Point clouds go to the point-cloud store, readings and events to the telemetry store; modules read each other's results from there rather than calling each other.
-* **One console.** The operations console shows every module as a layer or page; the Platform page lists them all with their status.
-* **Contracts.** Modules talk through versioned contracts in `kb/contracts/`, the same rule that already connects `osm-graph`, `sim` and `console`.
+* **One city model.** The urban graph is the shared coordinate frame for simulation agents, LiDAR poles, calibrated cameras, projected tracks, and signal controllers.
+* **Shared stores.** Point clouds go to the binary octree store and readings/events to the WAL telemetry store; modules communicate through versioned contracts in `kb/contracts/`.
+* **One console.** The operations console renders the district map, LiDAR voxels, annotated camera feeds, fused track IDs, signal phases, near-miss timeline, and replay controls.
 
-## Modules and the ideas behind them
+## Modules
 
-| Layer | Module | Milestones | Brings together |
+| Layer | Module | Milestones | Core responsibility |
 |---|---|---|---|
-| City model | Urban graph | T01 ✅ | OSM street maps for the whole city |
-| City model | City simulation | T00 ✅, T12 | Moving vehicles, bikes, pedestrians, trams; rush-hour crowds |
-| Sensing | LiDAR sensor network | T04 | Street-pole and port-style multi-LiDAR rigs with calibration |
-| Sensing | Point-cloud store | T02 | Octree storage with levels of detail and fast spatial queries |
-| Sensing | Safety telemetry store | T03 | Time-series storage of every reading and event |
-| Perception | Object tracking and fusion | T06 | Multi-sensor tracking with anti-collision envelopes |
-| Safety analytics | Near-miss and conflict analytics | T07 | Vision Zero corridor analytics |
-| Safety analytics | Work-zone, curbside and school-zone safety | T08 | Vulnerable road users, work zones, school drop-off |
-| **Assistive navigation** | **Pedestrian LiDAR guide** | **T05** | **A voice guide for blind and low-vision people: live 3D map of curbs, stairs, poles, doorways and people turned into prioritised spoken and text cues** |
-| Mobility and signals | Signal control and V2X | T09 | Adaptive, fail-safe signals and vehicle messages |
-| Mobility and signals | Emergency green waves and dispatch | T10 | Fire and EMS coverage, dispatch and preemption |
-| Mobility and signals | Transit priority and rail interlocking | T11 | Bus rapid transit and subway signalling |
-| Mobility and signals | Parking and EV peak flow | T12 | Garages and charging bays at rush hour |
-| Infrastructure auditors | Sight lines, daylighting and shadows | T13 | Intersection sight distance, crosswalk lighting, sun and canopy |
-| Infrastructure auditors | Fire-apparatus access and hydrants | T14 | Ladder-truck turning paths and hydrant checks |
-| Infrastructure auditors | Pavement, markings and accessibility | T15 | Pavement profiling and ADA sidewalk compliance |
-| Infrastructure auditors | Power lines, rail crossings and tunnels | T16 | Line clearance, grade crossings, tunnel and bridge gauges |
-| Infrastructure auditors | Buried utility locator | T17 | Ground-penetrating radar before street works |
-| Hazards and resilience | Crowd egress and evacuation | T18 | Transit-hub and stadium crowds, district evacuation |
-| Hazards and resilience | Flood and stormwater | T19 | Street flooding and rerouting |
-| Hazards and resilience | Winter roads and snowplows | T20 | Black ice and plow fleets |
-| Hazards and resilience | Power outages and signal fallback | T21 | Grid failures and signal battery fallback |
-| Operations | Operations console | T00 ✅ (first version), T22 | One screen for the whole city |
-| Operations | Scenarios, replay and reports | T23 | Event injection, exact replay, safety reports |
-| Operations | Benchmarks and end-to-end tests | T24 | Soak tests and browser tests of the whole system |
-
-The same list drives the console's Platform page (`apps/console/src/app/services/platform-catalog.service.ts`); keep both in step.
+| City model | Urban graph | T01 ✅ | Zero-dep OSM XML parser and multi-intersection district graph |
+| City model | District traffic simulation | T00 ✅, M16 | Thousands of vehicles, pedestrians/cyclists, and emergency vehicles over multi-hour shifts |
+| Storage | Octree point-cloud store | M1–M2 | Binary octree with level-of-detail compression and fast spatial queries |
+| Storage | Safety telemetry WAL store | M3 | Crash-safe WAL time-series store, roll-ups, and local HTTP API |
+| LiDAR core | City-wide multi-pole LiDAR & calibration | M4–M5 | Dozens of street-pole 3D LiDAR rigs, motion deskewing, and auto-tilt calibration |
+| LiDAR core | 3D voxel subtraction & clustering | M6 | Incremental voxel differencing separating ground, curbs, static obstacles, and road users |
+| Video core | Synthetic roadside camera streams | M7 | Calibrated roadside camera feeds across intersections with shadows, glare, weather, and occlusion |
+| Video core | Classical CPU video tracker | M8 | Web Worker background subtraction, blob segmentation, and optical flow (no ML/GPU) |
+| Video core | Camera-to-ground projection | M9 | Homography projection from 2D image tracks into the shared city ground frame |
+| Fusion | Multi-object Kalman fusion | M10–M11 | Cross-sensor LiDAR + video association and occlusion handoff |
+| Analytics | Near-miss & conflict analytics | M12 | Real-time PET/TTC near-miss and red-light-running detection logged to WAL/SQLite |
+| Control | Fail-safe multi-phase signal controller | M13–M14 | Hardware-style conflict interlocks (zero phase conflicts) and perception-driven LPI/ARE |
+| Control | Emergency green-wave preemption | M15 | Coordinated multi-intersection emergency routing, preemption, and queue recovery |
+| Operations | Deterministic replay & checkpointing | M16 | Exact state-hash replay and checkpointing across multi-hour district runs |
+| Operations | Split-view console & WebM export | M17 | Angular + Canvas 2D LiDAR/camera/track/signal console and `ffmpeg` WebM incident clips |
+| Verification | CPU soak benchmarks & Playwright E2E | M18 | Multi-hour CPU soak tests, Playwright E2E suite, and clean-repo check |
 
 ## Milestones
 
-### Foundation
+### Foundation (complete)
 
-- [x] **T00: Foundation** — Isolated parts with their own Taskfiles and a delegating root Taskfile, the city simulation with an in-memory SQLite database, the first version of the operations console (live map, network report, platform modules), Docker up/down, the requirement traceability check and this knowledge base.
+- [x] **T00: Foundation** — Isolated parts with Taskfiles, in-memory SQLite simulation, initial Angular console, Docker setup, requirement traceability check, and knowledge base.
+- [x] **T01: OSM XML parser and urban graph** — Zero-dependency OSM XML parser for lanes, crosswalks, bike lanes, sidewalks, rail, and intersections (`libs/osm-graph`).
 
-### Phase 1: City model, point clouds and telemetry
+### Phase 1: Spatial & telemetry storage (M1–M3)
 
-- [x] **T01: OSM XML parser and urban graph** — Zero-dependency OSM XML parser for lanes, crosswalks, bike lanes, sidewalks, rail and 12+ intersections. Done: `libs/osm-graph`.
-- [ ] **T02: Octree point-cloud store and spatial query** — Binary quantised octree with level-of-detail compression and <20 ms view and radius queries.
-- [ ] **T03: Safety telemetry time-series store** — Crash-safe write-ahead-log store (<2 bytes per reading), roll-ups and a local HTTP API.
-- [ ] **T04: Multi-sensor LiDAR generator and calibration** — 4–6 unsynchronised LiDARs with motion un-warping and 2° auto-tilt calibration in 5 sweeps.
+- [ ] **M1: Binary octree point-cloud store** — Disk-backed octree storing multi-pole 3D LiDAR sweeps with level-of-detail compression.
+- [ ] **M2: Spatial query engine** — Fast 3D frustum, bounding-box, and radius queries over active district point clouds.
+- [ ] **M3: Crash-safe WAL telemetry store** — Append-only time-series store for sensor readings and safety events with roll-ups and a local HTTP API.
 
-### Phase 2: Perception, assistive navigation and vulnerable road users
+### Phase 2: LiDAR core (M4–M6)
 
-- [ ] **T05: Pedestrian LiDAR guide for blind and low-vision people** — Incremental voxel map (<25 ms per sweep) that tells curbs, stair risers, poles, doorways and moving pedestrians apart from uneven pavement, and turns them into prioritised spoken and text cues for the person walking.
-- [ ] **T06: Multi-object tracker and fusion** — 20 Hz Kalman tracking across sensors with 3D anti-collision envelopes.
-- [ ] **T07: Near-miss and conflict analytics** — Real-time post-encroachment time, time-to-collision, deceleration to avoid a crash, red-light running and wrong-way detection, logged to the stores.
-- [ ] **T08: Work-zone, curbside and school-zone safety** — Work-zone breach alerts, double-park occlusion, drop-off queue spillback and child-height sight lines.
+- [ ] **M4: City-wide multi-pole 3D LiDAR generator** — Dozens of street-pole LiDAR rigs across intersections and corridors with occlusion, noise, and unsynchronised sweeps.
+- [ ] **M5: Motion deskewing & auto-tilt calibration** — Motion un-warping and automatic pole-tilt calibration across sweeps.
+- [ ] **M6: Incremental 3D voxel subtraction & clustering** — Fast voxel differencing separating ground, curbs, static clutter, and dynamic vehicle/pedestrian clusters.
 
-### Phase 3: Signals, emergency preemption and transit
+### Phase 3: Classical CPU video processing (M7–M9)
 
-- [ ] **T09: Fail-safe signal controller and V2X** — 8-phase controller with conflict-monitor interlocks, a binary vehicle-message codec and adaptive all-red extension and leading pedestrian intervals.
-- [ ] **T10: Emergency green waves and fire/EMS dispatch** — Station coverage, turnout delays, dispatch routing and coordinated green-wave preemption.
-- [ ] **T11: Bus priority and subway interlocking** — Bus rapid transit headways, signal priority and fleet charging, plus fail-safe rail switch interlocking and delay recovery.
-- [ ] **T12: 100k commuters and parking/EV peak flow** — Headless 100k-agent rush hour, garage and charging queue spillback, flow-density curves and state checksums.
+- [ ] **M7: Calibrated synthetic roadside camera streams** — Synchronised roadside camera feeds across intersections with shadows, glare, weather noise, and occlusion.
+- [ ] **M8: CPU background subtraction & optical flow** — Web Worker adaptive background modeling, blob segmentation, and optical-flow motion tracking without ML or GPU.
+- [ ] **M9: Camera-to-ground projection** — Homography projection mapping 2D image blobs and velocity vectors onto the shared city ground plane.
 
-### Phase 4: Infrastructure auditors
+### Phase 4: Cross-sensor fusion & near-miss analytics (M10–M12)
 
-- [ ] **T13: Sight-triangle, daylighting and shadow auditor** — Intersection sight lines, crosswalk daylighting, 0.1° sun-path glare and shadows, and canopy lighting occlusion.
-- [ ] **T14: Fire-apparatus turning and hydrant auditor** — Ladder-truck swept paths, street pinch points and 3D hydrant clearance.
-- [ ] **T15: Pavement, markings and accessibility profiler** — Rut depth, potholes, marking intensity, and sidewalk and curb-ramp slope and width checks.
-- [ ] **T16: Power-line, rail-crossing and tunnel inspector** — Bare-earth terrain (10 cm RMSE), <3 m wire clearance, 1.5 cm tunnel gauge (<30 ms per frame) and grade-crossing hump checks.
-- [ ] **T17: Buried utility locator** — Synthetic ground-penetrating-radar hyperbola fitting that maps pipes, cables and voids within 3 cm.
+- [ ] **M10: Multi-object Kalman fusion** — Unified tracker fusing 3D LiDAR clusters and projected video observations.
+- [ ] **M11: Cross-sensor occlusion handoff & track stability** — Keeps track identities consistent when an agent is partially occluded in either LiDAR or camera view.
+- [ ] **M12: Real-time near-miss & conflict analytics** — Continuous PET/TTC near-miss and red-light-running detection logged to WAL/SQLite.
 
-### Phase 5: Hazards and resilience
+### Phase 5: Closed-loop adaptive signals & emergency preemption (M13–M15)
 
-- [ ] **T18: Transit-hub and stadium egress** — Discrete-event crowd flow, crush-density bottlenecks and evacuation clearance times.
-- [ ] **T19: Stormwater surge and flood rerouting** — 2D shallow-water flood solver (1e-7 volume conservation) that closes flooded roads and reroutes evacuations.
-- [ ] **T20: Black ice and snowplow fleet** — Bridge-deck black-ice thermal model, LiDAR curb-edge tracking and echelon plow routing.
-- [ ] **T21: Power-grid outages and signal fallback** — IEEE 14/30-bus AC power flow (0.5%), cascading trips, load shedding and battery-backed signal flash.
+- [ ] **M13: Fail-safe multi-phase signal controller** — Signal controller with hardware-style conflict-monitor interlocks guaranteeing zero conflicting green phases.
+- [ ] **M14: Perception-driven pedestrian protection** — Live fused crosswalk tracks trigger Leading Pedestrian Intervals and All-Red Extensions to cut near-misses.
+- [ ] **M15: Emergency green-wave preemption & queue recovery** — Coordinated multi-intersection green waves for emergency vehicles with post-preemption queue recovery.
 
-### Phase 6: Operations console, replay and verification
+### Phase 6: Deterministic replay, console & verification (M16–M18)
 
-- [ ] **T22: Full operations console** — Toggleable LiDAR, tracks, heat maps, signals, hazards and assistive-navigation views, rendered in Web Workers.
-- [ ] **T23: Scenario editor, replay and reports** — Event injection, deterministic SHA-256 timeline replay and offline Vision Zero report export.
-- [ ] **T24: Stress benchmarks, Playwright end-to-end tests and hygiene** — 4-core / 16 GB soak tests, a full browser test suite and a clean-repo packaging check.
+- [ ] **M16: Deterministic replay & checkpointing** — Multi-hour district runs with identical state hashes across continuous runs, save/reload checkpoints, and timeline scrubbing.
+- [ ] **M17: Operations console & WebM incident export** — Angular + Canvas 2D split-view console (LiDAR voxels, annotated camera overlays, fused tracks, signal phases, near-miss timeline) and offline `ffmpeg` WebM incident clip export.
+- [ ] **M18: CPU soak benchmarks & Playwright E2E** — Multi-hour CPU soak tests, full Playwright E2E suite, and clean-repo packaging check.

@@ -75,6 +75,29 @@ describe('NetworkReportContainer', () => {
     expect(el.querySelector('.node-table .badge')?.classList).toContain('badge-info');
   });
 
+  it('REQ-CON-006 sorts mixed numeric and non-numeric node IDs safely without NaN ordering bugs', async () => {
+    const mixed: UrbanGraph = {
+      schema: 'urban-graph/1',
+      source: 'mixed.osm',
+      nodes: [
+        node('n10', 10, 0, { intersection: true }),
+        node('1005', 5, 0, { intersection: true }),
+        node('n2', 2, 0, { crossing: true }),
+        node('1001', 1, 0, { crossing: true }),
+        node('alpha', 3, 0, { levelCrossing: true }),
+      ],
+      edges: [],
+    };
+    const el = await render(mixed);
+    expect(rowsOf(el, '.node-table').map((r) => r[0])).toEqual([
+      '1001',
+      '1005',
+      'alpha',
+      'n2',
+      'n10',
+    ]);
+  });
+
   it('REQ-CON-006 waits for the graph', async () => {
     const el = await render(null);
     expect(el.textContent).toContain('Waiting for the simulation');

@@ -131,7 +131,8 @@ function requireId(el: XmlElement, kind: string): string {
 
 function readCoordinate(el: XmlElement, key: 'lat' | 'lon', limit: number, id: string): number {
   const raw = el.attrs[key];
-  const value = raw === undefined ? NaN : Number(raw);
+  const trimmed = raw?.trim();
+  const value = trimmed === undefined || trimmed === '' ? NaN : Number(trimmed);
   if (!Number.isFinite(value) || Math.abs(value) > limit) {
     throw new Error(`node ${id} has an invalid ${key} (${raw ?? 'missing'})`);
   }

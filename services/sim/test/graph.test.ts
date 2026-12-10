@@ -42,6 +42,65 @@ describe('loadGraph', () => {
       /node \S+ has a bad coordinate/,
     );
     expect(() => loadGraph(variant((g) => (g.edges[0]!.lengthM = -1)))).toThrow(/bad length/);
+    expect(() => loadGraph(variant((g) => (g.edges[0]!.lengthM = Infinity)))).toThrow(/bad length/);
     expect(() => loadGraph(variant((g) => (g.edges[0]!.shape = [[0, 0]])))).toThrow(/bad shape/);
+  });
+
+  it('REQ-SIM-001 delegates validation to @scs/osm-graph for null entries, duplicate edge ids and missing road', () => {
+    expect(() =>
+      loadGraph(variant((g) => g.nodes.push(null as unknown as UrbanGraph['nodes'][number]))),
+    ).toThrow(/node must be an object/);
+    expect(() =>
+      loadGraph(variant((g) => g.edges.push(null as unknown as UrbanGraph['edges'][number]))),
+    ).toThrow(/edge must be an object/);
+    expect(() => loadGraph(variant((g) => g.edges.push({ ...g.edges[0]! })))).toThrow(
+      /duplicate edge id/,
+    );
+    expect(() =>
+      loadGraph(
+        variant((g) => {
+          const roadEdge = g.edges.find((e) => e.layer === 'road')!;
+          roadEdge.road = null;
+        }),
+      ),
+    ).toThrow(/missing road attributes/);
+  });
+
+  it('REQ-SIM-001 loads dual-layer OSM graph edges into SQLite without collision and exposes @scs/sim exports', async () => {
+    const { buildUrbanGraph, parseOsm } = await import('@scs/osm-graph');
+    const {
+      openDatabase,
+      loadGraph: exportedLoadGraph,
+      createSimulation,
+      startServer,
+      SPEED_MPS,
+    } = await import('../src/index.ts');
+
+    expect(typeof exportedLoadGraph).toBe('function');
+    expect(typeof createSimulation).toBe('function');
+    expect(typeof startServer).toBe('function');
+    expect(SPEED_MPS.vehicle).toBe(11);
+
+    const osm = `
+      <osm version="0.6">
+        <node id="1" lat="0.000" lon="0.000" />
+        <node id="2" lat="0.000" lon="0.001" />
+        <way id="42">
+          <nd ref="1" />
+          <nd ref="2" />
+          <tag k="highway" v="residential" />
+          <tag k="railway" v="tram" />
+        </way>
+      </osm>
+    `;
+    const graph = exportedLoadGraph(buildUrbanGraph(parseOsm(osm), { source: 'dual.osm' }));
+    expect(graph.edges.map((e) => e.id).sort()).toEqual(['w42:rail:0', 'w42:road:0']);
+
+    const db = openDatabase();
+    db.insertGraph(graph);
+    expect(db.counts()).toMatchObject({ nodes: 2, edges: 2 });
+    expect(db.edge('w42:road:0')?.layer).toBe('road');
+    expect(db.edge('w42:rail:0')?.layer).toBe('rail');
+    db.close();
   });
 });

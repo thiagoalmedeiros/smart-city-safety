@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkTrace } from '../src/check.ts';
+import * as reqTracePkg from '../src/index.ts';
 import { readRequirements } from '../src/requirements.ts';
 import { findTests } from '../src/tests.ts';
 
@@ -77,6 +78,66 @@ describe('findTests', () => {
       },
       { file: 'test/a.test.ts', line: 4, title: 'no requirement here', ids: [] },
     ]);
+  });
+
+  it('REQ-TRC-002 finds multiline it(), test(), it.each(), and test.each() calls with accurate line numbers', () => {
+    const root = tree({
+      'p/test/multiline.test.ts': [
+        `const cases = [['a)', 1], ['b', 2]];`,
+        `${IT}(`,
+        `  'REQ-ABC-001 multiline it',`,
+        `  () => {},`,
+        `);`,
+        `${TEST}(`,
+        `  "REQ-ABC-002 multiline test",`,
+        `  () => {},`,
+        `);`,
+        `${IT}.each(['a)', 'b'])('REQ-ABC-003 single-line \\'each\\'', () => {});`,
+        `${TEST}.each(`,
+        `  cases.map((c) => [c]),`,
+        `)(`,
+        `  'REQ-XYZ-010 multiline each',`,
+        `  () => {},`,
+        `);`,
+        `/REQ-/.test('REQ-ABC-001 regex check is ignored');`,
+        `${IT}(dynamicTitle, () => {});`,
+        `${IT}('unclosed`,
+      ].join('\n'),
+    });
+    expect(findTests([join(root, 'p')])).toEqual([
+      {
+        file: 'test/multiline.test.ts',
+        line: 2,
+        title: 'REQ-ABC-001 multiline it',
+        ids: ['REQ-ABC-001'],
+      },
+      {
+        file: 'test/multiline.test.ts',
+        line: 6,
+        title: 'REQ-ABC-002 multiline test',
+        ids: ['REQ-ABC-002'],
+      },
+      {
+        file: 'test/multiline.test.ts',
+        line: 10,
+        title: "REQ-ABC-003 single-line \\'each\\'",
+        ids: ['REQ-ABC-003'],
+      },
+      {
+        file: 'test/multiline.test.ts',
+        line: 11,
+        title: 'REQ-XYZ-010 multiline each',
+        ids: ['REQ-XYZ-010'],
+      },
+    ]);
+  });
+});
+
+describe('package exports', () => {
+  it('REQ-TRC-004 exports readRequirements, findTests, and checkTrace from the library entrypoint', () => {
+    expect(reqTracePkg.readRequirements).toBe(readRequirements);
+    expect(reqTracePkg.findTests).toBe(findTests);
+    expect(reqTracePkg.checkTrace).toBe(checkTrace);
   });
 });
 

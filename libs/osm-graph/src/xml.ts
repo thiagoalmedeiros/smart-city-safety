@@ -138,21 +138,31 @@ class Reader {
       const lt = this.text.indexOf('<', start);
       if (end < 0 || (lt >= 0 && lt < end)) this.fail(`attribute ${key} value is not closed`);
       const raw = this.text.slice(start, end);
-      attrs[key] = this.decode(raw);
+      attrs[key] = this.decode(raw, start);
       this.advance(end - start + 1);
     }
   }
 
-  private decode(raw: string): string {
+  private decode(raw: string, valueStart: number): string {
     if (!raw.includes('&')) return raw;
-    return raw.replace(/&([^;\s]*);?/g, (match, ref: string) => {
-      if (!match.endsWith(';')) this.fail(`unterminated entity ${match}`);
-      if (ref.startsWith('#x')) return String.fromCodePoint(parseInt(ref.slice(2), 16));
-      if (ref.startsWith('#')) return String.fromCodePoint(parseInt(ref.slice(1), 10));
+    return raw.replace(/&([^;\s]*);?/g, (match, ref: string, offset: number) => {
+      const entityOffset = valueStart + offset;
+      if (!match.endsWith(';')) this.failAtOffset(`unterminated entity ${match}`, entityOffset);
+      if (ref.startsWith('#x'))
+        return this.decodeNumericEntity(ref, ref.slice(2), 16, entityOffset);
+      if (ref.startsWith('#')) return this.decodeNumericEntity(ref, ref.slice(1), 10, entityOffset);
       const named = NAMED_ENTITIES[ref];
-      if (named === undefined) this.fail(`unknown entity &${ref};`);
+      if (named === undefined) this.failAtOffset(`unknown entity &${ref};`, entityOffset);
       return named;
     });
+  }
+
+  private decodeNumericEntity(ref: string, digits: string, radix: 10 | 16, offset: number): string {
+    const pattern = radix === 16 ? /^[0-9a-fA-F]+$/ : /^[0-9]+$/;
+    if (!pattern.test(digits)) this.failAtOffset(`invalid numeric entity &${ref};`, offset);
+    const code = Number.parseInt(digits, radix);
+    if (code > 0x10ffff) this.failAtOffset(`numeric entity &${ref}; out of range`, offset);
+    return String.fromCodePoint(code);
   }
 
   private name(): string {
@@ -210,7 +220,11 @@ class Reader {
   }
 
   private fail(message: string): never {
-    const [line, column] = this.position(this.pos);
+    this.failAtOffset(message, this.pos);
+  }
+
+  private failAtOffset(message: string, offset: number): never {
+    const [line, column] = this.position(offset);
     this.failAt(message, line, column);
   }
 

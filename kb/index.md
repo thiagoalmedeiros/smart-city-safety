@@ -4,7 +4,7 @@ Notes that explain how the repo is built and why.
 
 * [Architecture](architecture.md): layout, the rules every part follows, data flow, the simulation service, tooling.
 * [Development](development.md): requirements, the test-first cycle, the traceability check, commands, adding a part.
-* [Roadmap](roadmap.md): the milestones (T00 to T24) and which are done.
+* [Roadmap](roadmap.md): the milestones (T00–T01 and M1–M18) and which are done.
 * [TDD log](tdd-log.md): every cycle so far, with what failed first.
 
 ## Requirements

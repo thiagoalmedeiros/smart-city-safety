@@ -24,17 +24,28 @@ export class MapCanvasComponent {
 
   constructor() {
     effect(() => {
-      const graph = this.graph();
-      const agents = this.agents();
-      if (graph === null) return;
-      const el = this.canvas().nativeElement;
-      const ctx = el.getContext('2d');
-      if (ctx === null) return;
-      const width = (el.width = Math.max(el.clientWidth, 320) * devicePixelRatio);
-      const height = (el.height = Math.max(el.clientHeight, 200) * devicePixelRatio);
-      const view = fitView(graphBounds(graph), width, height);
-      drawScene(ctx, view, width, height, graph, agents, readPalette(el));
+      this.draw();
     });
+    effect((onCleanup) => {
+      const el = this.canvas().nativeElement;
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => this.draw());
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  private draw(): void {
+    const graph = this.graph();
+    const agents = this.agents();
+    if (graph === null) return;
+    const el = this.canvas().nativeElement;
+    const ctx = el.getContext('2d');
+    if (ctx === null) return;
+    const width = (el.width = Math.max(el.clientWidth, 320) * devicePixelRatio);
+    const height = (el.height = Math.max(el.clientHeight, 200) * devicePixelRatio);
+    const view = fitView(graphBounds(graph), width, height);
+    drawScene(ctx, view, width, height, graph, agents, readPalette(el));
   }
 }
 

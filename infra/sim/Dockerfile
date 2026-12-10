@@ -20,7 +20,9 @@ COPY apps/console/public ./public
 RUN npm run build
 
 FROM node:22-slim AS sim
-WORKDIR /build/sim
+WORKDIR /build/services/sim
+COPY libs/osm-graph/package.json /build/libs/osm-graph/package.json
+COPY --from=graph /build/osm-graph/dist /build/libs/osm-graph/dist
 COPY services/sim/package.json services/sim/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY services/sim/tsconfig.json services/sim/tsconfig.build.json ./
@@ -30,7 +32,9 @@ RUN npm run build
 FROM node:22-slim
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=sim /build/sim/dist ./dist
+COPY --from=sim /build/services/sim/dist ./dist
+COPY --from=graph /build/osm-graph/package.json ./node_modules/@scs/osm-graph/package.json
+COPY --from=graph /build/osm-graph/dist ./node_modules/@scs/osm-graph/dist
 COPY --from=console /build/console/dist/console/browser ./console
 COPY services/sim/package.json ./
 COPY --from=graph /build/corridor.graph.json ./data/corridor.graph.json

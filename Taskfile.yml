@@ -49,6 +49,7 @@ tasks:
   test:
     desc: Run every part's unit tests
     cmds:
+      - task: osm-graph:build
       - task: osm-graph:test
       - task: sim:test
       - task: console:test

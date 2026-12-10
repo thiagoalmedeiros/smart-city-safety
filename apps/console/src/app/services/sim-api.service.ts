@@ -10,18 +10,23 @@ const SUMMARY_EVERY_MS = 1000;
 export class SimApiService {
   private readonly http = inject(HttpClient);
 
-  readonly graph = signal<UrbanGraph | null>(null);
-  readonly state = signal<SimState | null>(null);
-  readonly summary = signal<SimSummary | null>(null);
-  readonly status = signal<ConnectionStatus>('connecting');
+  private readonly graphSignal = signal<UrbanGraph | null>(null);
+  private readonly stateSignal = signal<SimState | null>(null);
+  private readonly summarySignal = signal<SimSummary | null>(null);
+  private readonly statusSignal = signal<ConnectionStatus>('connecting');
+
+  readonly graph = this.graphSignal.asReadonly();
+  readonly state = this.stateSignal.asReadonly();
+  readonly summary = this.summarySignal.asReadonly();
+  readonly status = this.statusSignal.asReadonly();
 
   private graphLoading = false;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     this.loadGraph();
-    const stopState = this.poll('/api/state', this.state, STATE_EVERY_MS);
-    const stopSummary = this.poll('/api/summary', this.summary, SUMMARY_EVERY_MS, () =>
+    const stopState = this.poll('/api/state', this.stateSignal, STATE_EVERY_MS);
+    const stopSummary = this.poll('/api/summary', this.summarySignal, SUMMARY_EVERY_MS, () =>
       this.loadGraph(),
     );
     destroyRef.onDestroy(() => {
@@ -31,17 +36,17 @@ export class SimApiService {
   }
 
   private loadGraph(): void {
-    if (this.graph() !== null || this.graphLoading) return;
+    if (this.graphSignal() !== null || this.graphLoading) return;
     this.graphLoading = true;
     this.http.get<UrbanGraph>('/api/graph').subscribe({
       next: (graph) => {
         this.graphLoading = false;
-        this.graph.set(graph);
-        this.status.set('live');
+        this.graphSignal.set(graph);
+        this.statusSignal.set('live');
       },
       error: () => {
         this.graphLoading = false;
-        this.status.set('offline');
+        this.statusSignal.set('offline');
       },
     });
   }
@@ -62,11 +67,11 @@ export class SimApiService {
         next: (value) => {
           busy = false;
           target.set(value);
-          this.status.set('live');
+          if (this.graphSignal() !== null) this.statusSignal.set('live');
         },
         error: () => {
           busy = false;
-          this.status.set('offline');
+          this.statusSignal.set('offline');
         },
       });
     };
