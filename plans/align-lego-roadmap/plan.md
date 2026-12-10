@@ -131,9 +131,9 @@
 
 | # | Item | File/Area | Status |
 | --- | ---- | --------- | ------ |
-| 1 | Add `src/index.ts`, `src/validate.ts`, and `package.json` ESM `"exports"`/`"types"` | `libs/osm-graph/` | ⬜ |
-| 2 | Fix dual-layer edge IDs (`graph.ts`), numeric XML entities (`xml.ts`), empty coords (`osm.ts`) | `libs/osm-graph/src/` | ⬜ |
-| 3 | Fix classifier edge cases (`classify.ts`) & CLI (`realpathSync`, reject `summary --out`) | `libs/osm-graph/src/` | ⬜ |
+| 1 | Add `src/index.ts`, `src/validate.ts`, and `package.json` ESM `"exports"`/`"types"` | `libs/osm-graph/` | ✅ |
+| 2 | Fix dual-layer edge IDs (`graph.ts`), numeric XML entities (`xml.ts`), empty coords (`osm.ts`) | `libs/osm-graph/src/` | ✅ |
+| 3 | Fix classifier edge cases (`classify.ts`) & CLI (`realpathSync`, reject `summary --out`) | `libs/osm-graph/src/` | ✅ |
 
 **Build steps (red-implement-green):** Red — add `REQ-OSM-*` tests in `libs/osm-graph/test/` for library exports/validator, dual-layer edge IDs, malformed numeric XML entities, empty coords, classifier edge cases, `summary --out`, and `bin` symlink → Implement items 1–3 → Green — `task osm-graph:check` passes.
 **Verify:** `cd libs/osm-graph && task clean && task check` + Node ESM import check (`node -e "import('@scs/osm-graph')..."`).
@@ -145,9 +145,9 @@
 
 | # | Item | File/Area | Status |
 | --- | ---- | --------- | ------ |
-| 1 | Align `PlatformLayer`, `PlatformCatalogService`, shell branding, and copy with `kb/roadmap.md` | `apps/console/src/` | ⬜ |
-| 2 | Harden `SimApiService`, `NetworkReportContainer`, `MapCanvasComponent`, and `styles.css` | `apps/console/src/` | ⬜ |
-| 3 | Strengthen `structure.test.ts` and update `platform-overview` / `app` tests | `apps/console/test/` & `src/` | ⬜ |
+| 1 | Align `PlatformLayer`, `PlatformCatalogService`, shell branding, and copy with `kb/roadmap.md` | `apps/console/src/` | ✅ |
+| 2 | Harden `SimApiService`, `NetworkReportContainer`, `MapCanvasComponent`, and `styles.css` | `apps/console/src/` | ✅ |
+| 3 | Strengthen `structure.test.ts` and update `platform-overview` / `app` tests | `apps/console/test/` & `src/` | ✅ |
 
 **Parallel with:** Batch 2, Batch 4
 **Build steps (red-implement-green):** Red — update/add `REQ-CON-*` tests for 16 modules / 9 layers, updated branding, `.asReadonly()` / `graph()` status, non-numeric ID sorting, and tightened `structure.test.ts` → Implement items 1–3 → Green — `task console:check` passes.
@@ -160,8 +160,8 @@
 
 | # | Item | File/Area | Status |
 | --- | ---- | --------- | ------ |
-| 1 | Add `src/index.ts`, `package.json` `"exports"`/`"types"`, and `Taskfile.yml` `typecheck` | `tools/req-trace/` | ⬜ |
-| 2 | Support multiline `it`/`test` calls (`tests.ts`), reject `--tests ""` & add `realpathSync` (`cli.ts`) | `tools/req-trace/src/` | ⬜ |
+| 1 | Add `src/index.ts`, `package.json` `"exports"`/`"types"`, and `Taskfile.yml` `typecheck` | `tools/req-trace/` | ✅ |
+| 2 | Support multiline `it`/`test` calls (`tests.ts`), reject `--tests ""` & add `realpathSync` (`cli.ts`) | `tools/req-trace/src/` | ✅ |
 
 **Parallel with:** Batch 2, Batch 3
 **Build steps (red-implement-green):** Red — add `REQ-TRC-*` tests for library exports, multiline `it(...)`/`it.each(...)` parsing, empty `--tests ""` rejection, and `bin` symlink → Implement items 1–2 → Green — `task trace:check` passes.
