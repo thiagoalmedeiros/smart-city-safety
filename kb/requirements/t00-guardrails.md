@@ -1,23 +1,23 @@
 # T00 requirements: repository guardrails
 
-Part: `tools/guardrails` (`@scs/guardrails`), a zero-runtime-dependency verifier enforcing zero comments, readable naming, part isolation, and LEGO packaging across the repository.
+Enforced locally inside every `libs/*`, `services/*`, and `apps/*` part via `test/guardrails.test.ts` during `task check` and `task test` (and root wiring in `infra:check`), with no `tools/` folder.
 
 ### REQ-GRD-001 Zero comments
 Verification: test
 
-Source files (`.ts`, `.css`, `.html`) under `apps/*`, `services/*`, `libs/*`, and `tools/*` contain zero `//`, `/* ... */`, or `<!-- ... -->` comments (ignoring string, template, and regex literals, and allowing only a line-1 `#!/usr/bin/env node` shebang on CLI `.ts` files). `Taskfile.yml` files, `infra/docker-compose.yml`, and `infra/sim/Dockerfile` contain zero `#` comment lines.
+Source files (`.ts`, `.css`, `.html`) under every `libs/*`, `services/*`, and `apps/*` part contain zero `//`, `/* ... */`, or `<!-- ... -->` comments (ignoring string, template, and regex literals, and allowing only a line-1 `#!/usr/bin/env node` shebang on CLI `.ts` files), enforced locally by each part's `test/guardrails.test.ts`. Each part's `Taskfile.yml`, root `Taskfile.yml`, `infra/Taskfile.yml`, `infra/docker-compose.yml`, and `infra/sim/Dockerfile` contain zero `#` comment lines (enforced by each part's `test/guardrails.test.ts` and `infra:check`).
 
 ### REQ-GRD-002 Readable naming
 Verification: test
 
-TypeScript files (`.ts`) under `apps/*`, `services/*`, `libs/*`, and `tools/*` contain zero single-letter variable declarations (`const`/`let`/`var`), destructured bindings (including array destructuring and unaliased single-letter object destructuring such as `const { x } = ...`, while allowing aliased bindings such as `const { x: eastMeters } = ...`), function names, function/method/arrow parameters, or `catch (e)` bindings. Analysis strips strings, template literals, regex literals, and TypeScript type positions without false positives on member accesses (`point.x`) or object property keys (`{ x: 1 }`).
+TypeScript files (`.ts`) under every `libs/*`, `services/*`, and `apps/*` part contain zero single-letter variable declarations (`const`/`let`/`var`), destructured bindings (including array destructuring and unaliased single-letter object destructuring such as `const { x } = ...`, while allowing aliased bindings such as `const { x: eastMeters } = ...`), function/method names, function/method/arrow/constructor/accessor parameters, or `catch (e)` bindings. Analysis uses the TypeScript AST inside each part's `test/guardrails.test.ts` without false positives on member accesses (`point.x`) or object property keys (`{ x: 1 }`).
 
 ### REQ-GRD-003 Isolation and pluggability across all levels
 Verification: test
 
-Every part under `libs/*`, `services/*`, `apps/*`, and `tools/*` has `package.json`, `package-lock.json`, `tsconfig.json`, and `Taskfile.yml` defining `install`, `build`, `test`, `format`, `check`, and `clean`. Parts under `libs/*`, `services/*`, and `tools/*` have `src/index.ts` and `"type": "module"`, `"main"`, `"types"`, `"exports"`, and `"files"` in `package.json`. Library parts (`libs/*`) have zero `dependencies`, and `services/*` and `tools/*` may depend only on `@scs/*` packages. No `.ts` file imports relative paths escaping its part, no file under `apps/*/src/` imports `node:*` built-ins or `services/*`, root `Taskfile.yml` includes every part under `includes`, `check`, `test`, and `clean`, and `tools/req-trace/Taskfile.yml` `TESTS` includes every part.
+Every part under `libs/*`, `services/*`, and `apps/*` has `package.json`, `package-lock.json`, `tsconfig.json`, and `Taskfile.yml` defining `install`, `build`, `test`, `format`, `check`, and `clean`. Parts under `libs/*` and `services/*` have `src/index.ts` and `"type": "module"`, `"main"`, `"types"`, `"exports"`, and `"files"` in `package.json`. Library parts (`libs/*`) have zero `dependencies`, `services/*` may depend only on `@scs/*` packages, no `.ts` file imports relative paths escaping its part, and no file under `apps/*/src/` imports `node:*` built-ins or `services/*` (each enforced locally by the part's `test/guardrails.test.ts`). `infra:check` verifies that `tools/` does not exist and every part under `libs/*`, `services/*`, and `apps/*` is wired into root `Taskfile.yml` (`includes`, `check`, `test`, and `clean`).
 
-### REQ-GRD-004 LEGO exports and CLI
+### REQ-GRD-004 Local requirement traceability
 Verification: test
 
-`@scs/guardrails` exposes `src/index.ts` via `"exports"`, `"main"`, `"types"`, and `"files": ["dist"]` in `package.json` with zero third-party runtime dependencies. The `guardrails --root <dir>` CLI uses a `realpathSync` entrypoint guard and exits `0` on pass or `1` on violations or invalid arguments with `file:line` diagnostics.
+Every part under `libs/*`, `services/*`, and `apps/*` enforces two-way requirement traceability locally inside `test/guardrails.test.ts` against `kb/requirements/` during `task check` and `task test`: every `Verification: test` requirement owned by that part (`REQ-OSM-*` for `libs/osm-graph`, `REQ-SIM-*` for `services/sim`, `REQ-CON-*` for `apps/console`) has at least one covering `it()`/`test()` call, and every `it()`/`test()` title in the part's test suite starts with a valid requirement ID (`REQ-<PART>-*` or `REQ-GRD-*`).

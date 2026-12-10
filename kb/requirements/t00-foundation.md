@@ -1,16 +1,16 @@
 # T00 requirements: foundation
 
-The repo layout, the simulation service with its in-memory database, the demo, the Docker setup and the traceability check. Parts: `services/sim`, `tools/req-trace`, `infra/`, and the Taskfiles.
+The repo layout, the simulation service with its in-memory database, the demo, and the Docker setup. Parts: `libs/osm-graph`, `services/sim`, `apps/console`, `infra/`, and the Taskfiles.
 
 ### REQ-FND-001 Isolated LEGO parts and composition
 Verification: command
 
-Each part (`libs/osm-graph`, `services/sim`, `apps/console`, `tools/req-trace`) has its own `package.json`, lock file, `tsconfig.json`, tests and `Taskfile.yml`. Library parts (`libs/*`) have zero third-party runtime dependencies and expose a public ESM API via `src/index.ts` and `package.json` (`"exports"`, `"main"`, `"types"`, `"files": ["dist"]`). Composing services and tools (`services/*`, `tools/*`) plug in `@scs/*` packages via `package.json` (`file:../../libs/<name>`) rather than reaching across sibling folders, and also expose ESM library exports. Every part passes `task clean && task check` inside its own folder (once any declared `@scs/*` dependencies are built).
+Each part (`libs/osm-graph`, `services/sim`, `apps/console`) has its own `package.json`, lock file, `tsconfig.json`, tests (including local guardrails and requirement traceability), and `Taskfile.yml`. Library parts (`libs/*`) have zero third-party runtime dependencies and expose a public ESM API via `src/index.ts` and `package.json` (`"exports"`, `"main"`, `"types"`, `"files": ["dist"]`). Composing services (`services/*`) plug in `@scs/*` packages via `package.json` (`file:../../libs/<name>`) rather than reaching across sibling folders, and also expose ESM library exports. Every part passes `task clean && task check` inside its own folder (once any declared `@scs/*` dependencies are built).
 
 ### REQ-FND-002 Root Taskfile only delegates
 Verification: review
 
-The root `Taskfile.yml` includes each part's Taskfile and has no commands of its own other than calls to included tasks. `task check` and `task clean` at the root run every part's `check` and `clean`.
+The root `Taskfile.yml` includes each part's Taskfile (`osm-graph`, `sim`, `console`, `infra`) and has no commands of its own other than calls to included tasks. `task check` and `task clean` at the root run every part's `check` and `clean`, and `infra:check` verifies root wiring and zero `#` comments.
 
 ### REQ-FND-003 One-command demo
 Verification: command
@@ -68,25 +68,3 @@ The server answers the JSON API described in `kb/contracts/sim-api-v1.md`: the g
 Verification: test
 
 `sim demo --graph <file> [--static <dir>] [--port 8080] [--host 127.0.0.1] [--seed 42] [--vehicles 40] [--bikes 15] [--pedestrians 30] [--trams 2]` starts the server and the simulation clock. With `--headless --ticks N` it runs N ticks without a server and prints the totals and state hash. Bad options or a bad graph exit with code 1 and a message, and `db.close()` is called on startup failure if the database was already opened. Entrypoint detection resolves symlinks via `realpathSync` so `bin` symlink invocation executes the CLI normally.
-
-## Traceability (`tools/req-trace`)
-
-### REQ-TRC-001 Read requirements
-Verification: test
-
-The tool reads every `### REQ-XXX-000 Title` heading in the requirement files with its `Verification:` line (`test`, `command` or `review`). A duplicate ID or a missing verification line is an error.
-
-### REQ-TRC-002 Read test titles
-Verification: test
-
-The tool finds every `it(...)`, `test(...)`, `it.each(...)` and `test.each(...)` call (including multiline calls) in `*.test.ts` files under the given folders (skipping `node_modules`) and reads the title, accurate 1-based line number, and requirement IDs each title starts with.
-
-### REQ-TRC-003 Check both directions
-Verification: test
-
-The check fails when a `test` requirement has no test, when a test title has no requirement ID, or when a test points to an ID that does not exist. It passes otherwise and prints a coverage line per requirement.
-
-### REQ-TRC-004 Command line
-Verification: test
-
-`req-trace --requirements <dir> --tests <dir>[,<dir>...]` prints the report and exits 0 when the check passes and 1 when it fails, the folders are missing, or `--tests` is empty (`--tests ""`). Entrypoint detection resolves symlinks via `realpathSync` so `bin` symlink invocation executes the CLI normally, and `@scs/req-trace` exposes ESM library exports (`src/index.ts`, `"exports"`, `"main"`, `"types"`, `"files": ["dist"]`).
