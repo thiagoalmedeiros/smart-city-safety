@@ -71,7 +71,10 @@ export function buildUrbanGraph(doc: OsmDocument, options: BuildOptions): UrbanG
 
   const edges: GraphEdge[] = [];
   for (const { way, layers, nodes } of ways) {
-    for (const layer of layers) edges.push(...splitWay(way, layer, nodes, splitIds, toXY));
+    const multiLayer = layers.length > 1;
+    for (const layer of layers) {
+      edges.push(...splitWay(way, layer, nodes, splitIds, toXY, multiLayer));
+    }
   }
 
   const nodes = graphNodes(doc, edges, toXY);
@@ -136,6 +139,7 @@ function splitWay(
   nodes: OsmNode[],
   splitIds: Set<string>,
   toXY: ToXY,
+  multiLayer: boolean,
 ): GraphEdge[] {
   const edges: GraphEdge[] = [];
   const road = layer === 'road' ? roadAttributes(way.tags) : null;
@@ -145,7 +149,7 @@ function splitWay(
     piece.push(node);
     if (splitIds.has(node.id) || i === nodes.length - 1) {
       edges.push({
-        id: `w${way.id}:${edges.length}`,
+        id: multiLayer ? `w${way.id}:${layer}:${edges.length}` : `w${way.id}:${edges.length}`,
         wayId: way.id,
         layer,
         from: piece[0]!.id,

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,7 +64,13 @@ describe('osm-graph command line', () => {
     expect(main(['build', 'bad.osm'], broken.io)).toBe(1);
     expect(broken.err.join('')).toMatch(/line 1/);
 
-    for (const argv of [[], ['explode', 'a.osm'], ['build'], ['build', FIXTURE, '--out']]) {
+    for (const argv of [
+      [],
+      ['explode', 'a.osm'],
+      ['build'],
+      ['build', FIXTURE, '--out'],
+      ['summary', FIXTURE, '--out', 'x'],
+    ]) {
       const usage = fakeIo();
       expect(main(argv, usage.io), argv.join(' ')).toBe(1);
       expect(usage.err.join('')).toMatch(/usage: osm-graph/);
@@ -73,18 +79,26 @@ describe('osm-graph command line', () => {
 
   it('REQ-OSM-015 runs as a program and sets its exit code', () => {
     const dir = mkdtempSync(join(tmpdir(), 'osm-graph-'));
-    const outFile = join(dir, 'graph.json');
-    const run = (args: string[]) =>
-      execFileSync(
-        process.execPath,
-        ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', CLI, ...args],
-        {
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'pipe'],
-        },
-      );
-    run(['build', FIXTURE, '--out', outFile]);
-    expect(JSON.parse(readFileSync(outFile, 'utf8')).schema).toBe('urban-graph/1');
-    expect(() => run(['build', join(dir, 'missing.osm')])).toThrow(/Command failed/);
+    try {
+      const outFile = join(dir, 'graph.json');
+      const run = (entry: string, args: string[]) =>
+        execFileSync(
+          process.execPath,
+          ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', entry, ...args],
+          {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+          },
+        );
+      run(CLI, ['build', FIXTURE, '--out', outFile]);
+      expect(JSON.parse(readFileSync(outFile, 'utf8')).schema).toBe('urban-graph/1');
+      expect(() => run(CLI, ['build', join(dir, 'missing.osm')])).toThrow(/Command failed/);
+
+      const link = join(dir, 'osm-graph');
+      symlinkSync(CLI, link);
+      expect(run(link, ['summary', FIXTURE])).toMatch(/intersections 12/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

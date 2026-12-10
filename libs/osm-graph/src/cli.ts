@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // osm-graph build <input.osm> [--out <file>] | osm-graph summary <input.osm>
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { buildUrbanGraph, type UrbanGraph } from './graph.ts';
 import { parseOsm } from './osm.ts';
 
@@ -18,7 +18,12 @@ const USAGE = 'usage: osm-graph build <input.osm> [--out <file>] | osm-graph sum
 export function main(argv: string[], io: CliIo): number {
   const [command, input, ...rest] = argv;
   const out = parseOut(rest);
-  if ((command !== 'build' && command !== 'summary') || input === undefined || out === false) {
+  if (
+    (command !== 'build' && command !== 'summary') ||
+    input === undefined ||
+    out === false ||
+    (command === 'summary' && out !== null)
+  ) {
     io.stderr(USAGE);
     return 1;
   }
@@ -55,8 +60,18 @@ function summary(graph: UrbanGraph): string {
   return `${graph.source}: nodes ${s.nodes}, edges ${s.edges} (${layers}), intersections ${s.intersections}, warnings ${graph.warnings.length}\n`;
 }
 
+function isMainEntry(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(entry);
+  } catch {
+    return false;
+  }
+}
+
 /* v8 ignore start -- program entry, covered by the "runs as a program" test in a child process */
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMainEntry()) {
   process.exitCode = main(process.argv.slice(2), {
     readFile: (path) => readFileSync(path, 'utf8'),
     writeFile: (path, text) => writeFileSync(path, text),

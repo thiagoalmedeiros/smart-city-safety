@@ -43,6 +43,17 @@ describe('parseOsm', () => {
     expect(() => parseOsm(`<osm><node id="1" lat="1" lon="-181"/></osm>`)).toThrow(/node 1.*lon/);
     expect(() => parseOsm(`<osm><node lat="1" lon="1"/></osm>`)).toThrow(/node.*id/);
     expect(() => parseOsm(`<osm><node id="1" lat="x" lon="1"/></osm>`)).toThrow(/node 1.*lat/);
+    expect(() => parseOsm(`<osm><node id="1" lat="" lon="1"/></osm>`)).toThrow(/node 1.*lat/);
+    expect(() => parseOsm(`<osm><node id="1" lat="   " lon="1"/></osm>`)).toThrow(/node 1.*lat/);
+    expect(() => parseOsm(`<osm><node id="1" lat="1" lon=""/></osm>`)).toThrow(/node 1.*lon/);
+    expect(() => parseOsm(`<osm><node id="1" lat="1" lon=" \t "/></osm>`)).toThrow(/node 1.*lon/);
+  });
+
+  it('REQ-OSM-001 rejects a node with empty or whitespace-only lat or lon', () => {
+    expect(() => parseOsm(`<osm><node id="1" lat="" lon="1"/></osm>`)).toThrow(/node 1.*lat/);
+    expect(() => parseOsm(`<osm><node id="1" lat="   " lon="1"/></osm>`)).toThrow(/node 1.*lat/);
+    expect(() => parseOsm(`<osm><node id="1" lat="1" lon=""/></osm>`)).toThrow(/node 1.*lon/);
+    expect(() => parseOsm(`<osm><node id="1" lat="1" lon=" \t "/></osm>`)).toThrow(/node 1.*lon/);
   });
 
   it('REQ-OSM-002 reads ways with node order and tags', () => {

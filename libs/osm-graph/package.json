@@ -5,6 +5,17 @@
   "license": "MIT",
   "description": "Zero-dependency OSM XML parser that builds the urban graph (roads, lanes, bike lanes, sidewalks, crosswalks, rail, intersections).",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "engines": {
     "node": ">=22.12"
   },
