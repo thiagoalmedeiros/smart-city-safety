@@ -7,7 +7,6 @@ import * as reqTracePkg from '../src/index.ts';
 import { readRequirements } from '../src/requirements.ts';
 import { findTests } from '../src/tests.ts';
 
-// Built indirectly so this file's own fixture strings don't look like test titles to the scanner.
 const IT = 'it';
 const TEST = 'test';
 
@@ -94,7 +93,7 @@ describe('findTests', () => {
         `);`,
         `${IT}.each(['a)', 'b'])('REQ-ABC-003 single-line \\'each\\'', () => {});`,
         `${TEST}.each(`,
-        `  cases.map((c) => [c]),`,
+        `  cases.map((item) => [item]),`,
         `)(`,
         `  'REQ-XYZ-010 multiline each',`,
         `  () => {},`,
