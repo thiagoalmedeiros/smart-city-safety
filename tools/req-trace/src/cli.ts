@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// req-trace --requirements <dir> --tests <dir>[,<dir>...]
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { checkTrace } from './check.ts';
@@ -31,32 +30,40 @@ export function main(argv: string[], io: CliIo): number {
 
 function parseArgs(argv: string[]): { requirements: string; tests: string[] } | null {
   const values = new Map<string, string>();
-  for (let i = 0; i < argv.length; i += 2) {
-    const key = argv[i]!;
-    const value = argv[i + 1];
+  for (let index = 0; index < argv.length; index += 2) {
+    const key = argv[index]!;
+    const value = argv[index + 1];
     if ((key !== '--requirements' && key !== '--tests') || value === undefined) return null;
     values.set(key, value);
   }
   const requirements = values.get('--requirements');
   const tests = values.get('--tests');
   if (requirements === undefined || tests === undefined) return null;
-  const testDirs = tests.split(',').filter((d) => d !== '');
+  const testDirs = tests.split(',').filter((directory) => directory !== '');
   if (requirements === '' || testDirs.length === 0) return null;
   return { requirements, tests: testDirs };
 }
 
-/* v8 ignore start -- program entry, covered by the "runs as a program" test in a child process */
-const entry = process.argv[1];
-if (entry) {
-  try {
-    if (import.meta.url === pathToFileURL(realpathSync(entry)).href) {
-      process.exitCode = main(process.argv.slice(2), {
-        stdout: (text) => process.stdout.write(text),
-        stderr: (text) => process.stderr.write(text),
-      });
-    }
-  } catch {
-    // Ignore non-file entrypoints
-  }
+export interface CliProcess {
+  argv: string[];
+  exitCode?: number | string | null | undefined;
+  stdout: { write(text: string): unknown };
+  stderr: { write(text: string): unknown };
 }
-/* v8 ignore stop */
+
+export function runCliIfDirect(moduleUrl: string, cliProcess: CliProcess = process): boolean {
+  const entry = cliProcess.argv[1];
+  if (!entry) return false;
+  try {
+    if (moduleUrl !== pathToFileURL(realpathSync(entry)).href) return false;
+  } catch {
+    return false;
+  }
+  cliProcess.exitCode = main(cliProcess.argv.slice(2), {
+    stdout: (text) => cliProcess.stdout.write(text),
+    stderr: (text) => cliProcess.stderr.write(text),
+  });
+  return true;
+}
+
+runCliIfDirect(import.meta.url);

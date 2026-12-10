@@ -1,4 +1,3 @@
-// Finds it()/test()/it.each()/test.each() titles in *.test.ts files and leading requirement ids.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -79,16 +78,16 @@ function readString(text: string, pos: number): { value: string; end: number } |
 
 function lineAt(text: string, offset: number): number {
   let line = 1;
-  for (let i = 0; i < offset; i++) {
-    if (text.charCodeAt(i) === 10) line++;
+  for (let index = 0; index < offset; index++) {
+    if (text.charCodeAt(index) === 10) line++;
   }
   return line;
 }
 
 function testFiles(dir: string): string[] {
   const found: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
-    a.name.localeCompare(b.name),
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((firstEntry, secondEntry) =>
+    firstEntry.name.localeCompare(secondEntry.name),
   )) {
     if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
     const path = join(dir, entry.name);
