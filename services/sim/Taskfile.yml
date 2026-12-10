@@ -60,6 +60,12 @@ tasks:
       - npm run coverage
       - task: build
 
+  guardrails:
+    desc: Run service-level guardrails and requirement traceability
+    deps: [install]
+    cmds:
+      - npm test -- test/guardrails.test.ts
+
   demo:
     desc: Run the simulation at http://localhost:8080 (GRAPH=, STATIC=, PORT=, HOST= to change; extra flags after --)
     deps: [build]

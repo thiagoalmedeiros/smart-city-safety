@@ -12,6 +12,6 @@ task demo
 
 Then open http://localhost:8080.
 
-Definition of Done: the green execution, in sequence, of `task clean`, `task check`, and `task test`.
+Definition of Done: the green execution of `task dod`.
 
 More in [kb/](kb/index.md).

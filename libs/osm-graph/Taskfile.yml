@@ -58,6 +58,12 @@ tasks:
       - npm run coverage
       - task: build
 
+  guardrails:
+    desc: Run library-level guardrails and requirement traceability
+    deps: [install]
+    cmds:
+      - npm test -- test/guardrails.test.ts
+
   fixture:
     desc: Regenerate the synthetic corridor fixture (fixtures/corridor.osm)
     deps: [install]

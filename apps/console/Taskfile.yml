@@ -56,6 +56,12 @@ tasks:
       - npm run coverage
       - task: build
 
+  guardrails:
+    desc: Run app-level guardrails, structure, identity, and traceability checks
+    deps: [install]
+    cmds:
+      - npx vitest run --config vitest.structure.config.ts
+
   dev:
     desc: Serve with live reload at http://localhost:4200 (start the sim API on 8080 first, e.g. `task sim:demo`)
     deps: [install]

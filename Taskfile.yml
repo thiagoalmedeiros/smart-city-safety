@@ -60,3 +60,19 @@ tasks:
       - task: sim:clean
       - task: console:clean
       - task: infra:clean
+
+  guardrails:
+    desc: Run every part's guardrails and root alignment checks
+    cmds:
+      - task: osm-graph:guardrails
+      - task: sim:guardrails
+      - task: console:guardrails
+      - task: infra:check
+
+  dod:
+    desc: Run the Definition of Done (clean, guardrails, check, test)
+    cmds:
+      - task: clean
+      - task: guardrails
+      - task: check
+      - task: test
