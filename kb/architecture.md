@@ -1,5 +1,7 @@
 # Architecture
 
+Smart City Safety is one unified smart-city platform: a shared city model, shared stores and one operations console, with every LiDAR, safety, mobility, assistive and hazard module plugged into them. See [the roadmap](roadmap.md) for how the modules fit together and which milestone brings each one; this page describes the code that exists today.
+
 ## Layout
 
 ```
@@ -8,7 +10,7 @@ smart-city-safety/
   README.md
   kb/                     knowledge base (this folder)
   apps/
-    console/              Corridor Control: the Angular console (live map, network report)
+    console/              the operations console (Angular): live map, network report, platform modules
   libs/
     osm-graph/            T01: OSM XML parser + urban graph builder, with its CLI
   services/
@@ -55,10 +57,10 @@ Angular 22, standalone components, signals, zoneless. Code under `src/app` is sp
 | `pages/` | Route screens (`<name>.page.ts`), lazy-loaded from `app.routes.ts` | Compose containers only; no services |
 | `containers/` | Smart pieces (`<name>.container.ts`) | Inject services, own state, pass data to components |
 | `components/` | Presentational pieces (`<name>.component.ts`) | `input()`/`output()` only, `OnPush`, no `inject()` or services |
-| `services/` | Data access (`SimApiService`) | Polls the sim API into signals |
+| `services/` | Data access (`SimApiService`, `PlatformCatalogService`) | Polls the sim API into signals; holds the module catalogue |
 | `models/` | Types | No logic |
 
-`app.ts` is the shell (sidebar, top bar, router outlet). Every page, container and component has its own `.html` and `.css` file.
+`app.ts` is the shell (sidebar, top bar, router outlet). Every page, container and component has its own `.html` and `.css` file. Pages today: **Live map** (the demo district, Corridor Avenue, live), **Network** (layers and nodes of the urban graph) and **Platform** (every module of the unified system with its status and milestones, from `PlatformCatalogService`, which mirrors the roadmap).
 
 **Visual identity:** light, calm surfaces around a dark "night street" map. Deep navy ink (`--scs-ink-strong`), cobalt for interaction (`--scs-accent`), amber signal accents used sparingly (`--scs-signal`), a dashed amber lane marking as the signature motif (hero banner, sidebar brand rule), and a small signal-head mark next to the product name. Frosted sidebar and top bar, 20–28 px card radii, pill controls, soft shadows. All values are `--scs-*` tokens in `src/styles.css`; `test/identity.test.ts` rejects colour literals in component stylesheets. The canvas reads the same tokens for the map colours.
 

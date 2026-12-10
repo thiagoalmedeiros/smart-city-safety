@@ -10,7 +10,7 @@ Notes that explain how the repo is built and why.
 ## Requirements
 
 * [T00 foundation](requirements/t00-foundation.md): parts, root Taskfile, demo, Docker, simulation service (REQ-FND, REQ-SIM), traceability (REQ-TRC).
-* [T00 console](requirements/t00-console.md): the Corridor Control Angular app (REQ-CON).
+* [T00 console](requirements/t00-console.md): the Smart City Safety operations console (REQ-CON).
 * [T01 OSM XML parser and urban graph](requirements/t01-osm-graph.md): REQ-OSM-001 to 016.
 
 ## Contracts

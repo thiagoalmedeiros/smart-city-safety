@@ -31,6 +31,7 @@ export class App {
   protected readonly nav = [
     { path: '/', label: 'Live map', exact: true },
     { path: '/network', label: 'Network', exact: false },
+    { path: '/platform', label: 'Platform', exact: false },
   ];
 
   protected readonly page = toSignal(

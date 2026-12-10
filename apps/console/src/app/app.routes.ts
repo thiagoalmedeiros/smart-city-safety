@@ -4,15 +4,21 @@ import type { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Live map · Corridor Control',
-    data: { heading: 'Live map', subtitle: 'Agents on the corridor, updated ten times a second' },
+    title: 'Live map · Smart City Safety',
+    data: { heading: 'Live map', subtitle: 'The demo district, updated ten times a second' },
     loadComponent: () => import('./pages/live-map/live-map.page').then((m) => m.LiveMapPage),
   },
   {
     path: 'network',
-    title: 'Network · Corridor Control',
+    title: 'Network · Smart City Safety',
     data: { heading: 'Network', subtitle: 'Layers and nodes of the urban graph' },
     loadComponent: () => import('./pages/network/network.page').then((m) => m.NetworkPage),
+  },
+  {
+    path: 'platform',
+    title: 'Platform · Smart City Safety',
+    data: { heading: 'Platform', subtitle: 'Every module of the unified smart-city system' },
+    loadComponent: () => import('./pages/platform/platform.page').then((m) => m.PlatformPage),
   },
   { path: '**', redirectTo: '' },
 ];

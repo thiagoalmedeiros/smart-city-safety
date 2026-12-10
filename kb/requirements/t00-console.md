@@ -1,11 +1,11 @@
-# T00 requirements: Corridor Control console
+# T00 requirements: Smart City Safety console
 
-Part: `apps/console`, the Angular application that shows the simulation. It talks to `services/sim` only through the API in `kb/contracts/sim-api-v1.md`.
+Part: `apps/console`, the Angular operations console of the unified Smart City Safety platform. It talks to `services/sim` only through the API in `kb/contracts/sim-api-v1.md`.
 
 ### REQ-CON-001 Shell and routes
 Verification: test
 
-The app shell has a frosted sidebar with the product name **Corridor Control** and links to **Live map** (`/`) and **Network** (`/network`), and a sticky top bar with the current page's title and the connection badge. Every route lazy-loads a page from `pages/`; an unknown path goes to `/`.
+The app shell has a frosted sidebar with the product name **Smart City Safety**, the tagline *Unified smart-city platform*, and links to **Live map** (`/`), **Network** (`/network`) and **Platform** (`/platform`), and a sticky top bar with the current page's title and the connection badge. Every route lazy-loads a page from `pages/`; an unknown path goes to `/`.
 
 ### REQ-CON-002 Layer boundaries
 Verification: test
@@ -20,7 +20,7 @@ One service loads the graph (retrying with each summary poll until it arrives), 
 ### REQ-CON-004 Live map
 Verification: test
 
-The live map draws every edge on a canvas, styled by layer (road, sidewalk, bike, crosswalk, rail), marks intersections, and draws every agent coloured by mode. The view fits the graph's bounds to the canvas with a margin, keeps the aspect ratio, and puts north up.
+The live map of the demo district draws every edge on a canvas, styled by layer (road, sidewalk, bike, crosswalk, rail), marks intersections, and draws every agent coloured by mode. The view fits the graph's bounds to the canvas with a margin, keeps the aspect ratio, and puts north up.
 
 ### REQ-CON-005 Overview figures
 Verification: test
@@ -36,6 +36,11 @@ The Network page lists, per layer, the number of edges and their total length in
 Verification: test
 
 Colours, radii and shadows are design tokens (`--scs-*`) defined once in `src/styles.css`. Component stylesheets use only `var(--…)` colours (no hex, `rgb()` or `hsl()` literals). The global styles have breakpoints at 900 px and 560 px and turn off motion for `prefers-reduced-motion`.
+
+### REQ-CON-009 Platform modules
+Verification: test
+
+The Platform page shows every module of the unified system, grouped by layer (city model, sensing, perception, safety analytics, assistive navigation, mobility and signals, infrastructure auditors, hazards and resilience, operations). Each module shows its name, what it does, its status (Live, In progress or Planned) and the roadmap milestones that deliver it. A summary at the top counts the modules per status. The modules come from one catalogue in the app.
 
 ### REQ-CON-008 Production build
 Verification: command

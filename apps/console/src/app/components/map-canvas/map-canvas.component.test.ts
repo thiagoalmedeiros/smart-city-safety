@@ -50,7 +50,7 @@ describe('MapCanvasComponent', () => {
     ] satisfies AgentPosition[]);
     await fixture.whenStable();
     const canvas = (fixture.nativeElement as HTMLElement).querySelector('canvas');
-    expect(canvas?.getAttribute('aria-label')).toBe('Live map of the corridor');
+    expect(canvas?.getAttribute('aria-label')).toBe('Live map of the demo district');
     expect(arcs).toHaveLength(1);
     fixture.componentRef.setInput('agents', [
       { id: 1, mode: 'bike', x: 6, y: 0 },

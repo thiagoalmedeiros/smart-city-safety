@@ -1,0 +1,18 @@
+<div class="stack">
+  <section class="figures" aria-label="Modules by status">
+    @for (figure of figures(); track figure.label) {
+      <scs-kpi-card [label]="figure.label" [value]="figure.value" />
+    }
+  </section>
+
+  @for (group of groups(); track group.id) {
+    <section class="layer" [class]="'layer layer-' + group.id">
+      <h3>{{ group.label }}</h3>
+      <div class="cards">
+        @for (module of group.modules; track module.name) {
+          <scs-module-card [module]="module" />
+        }
+      </div>
+    </section>
+  }
+</div>

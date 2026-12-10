@@ -26,9 +26,12 @@ const heading = (el: HTMLElement) => el.querySelector('.topbar h1')?.textContent
 describe('App shell', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('REQ-CON-001 shows the product name and links to Live map and Network', async () => {
+  it('REQ-CON-001 shows the product name, tagline and links to Live map, Network and Platform', async () => {
     const { el } = await boot('/');
-    expect(el.querySelector('.sidebar .brand-name')?.textContent?.trim()).toBe('Corridor Control');
+    expect(el.querySelector('.sidebar .brand-name')?.textContent?.trim()).toBe('Smart City Safety');
+    expect(el.querySelector('.sidebar .brand-sub')?.textContent?.trim()).toBe(
+      'Unified smart-city platform',
+    );
     const links = [...el.querySelectorAll<HTMLAnchorElement>('.sidebar nav a')].map((a) => [
       a.textContent?.trim(),
       a.getAttribute('href'),
@@ -36,6 +39,7 @@ describe('App shell', () => {
     expect(links).toEqual([
       ['Live map', '/'],
       ['Network', '/network'],
+      ['Platform', '/platform'],
     ]);
   });
 
@@ -48,6 +52,10 @@ describe('App shell', () => {
     expect(heading(el)).toBe('Network');
     expect(el.querySelector('scs-network-page')).not.toBeNull();
     expect(el.querySelector('.sidebar nav a.active')?.textContent?.trim()).toBe('Network');
+    await router.navigateByUrl('/platform');
+    await fixture.whenStable();
+    expect(heading(el)).toBe('Platform');
+    expect(el.querySelector('scs-platform-page')).not.toBeNull();
   });
 
   it('REQ-CON-001 sends an unknown path to the Live map', async () => {
