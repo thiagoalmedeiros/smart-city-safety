@@ -117,9 +117,9 @@
 
 | # | Item | File/Area | Status |
 | --- | ---- | --------- | ------ |
-| 1 | Align `README.md`, `kb/index.md`, `kb/architecture.md`, `kb/development.md` | Root & `kb/` | ⬜ |
-| 2 | Align `kb/contracts/urban-graph-v1.md` & `kb/requirements/*.md` | `kb/` | ⬜ |
-| 3 | Align `.dockerignore` with `.gitignore` | `.dockerignore` | ⬜ |
+| 1 | Align `README.md`, `kb/index.md`, `kb/architecture.md`, `kb/development.md` | Root & `kb/` | ✅ |
+| 2 | Align `kb/contracts/urban-graph-v1.md` & `kb/requirements/*.md` | `kb/` | ✅ |
+| 3 | Align `.dockerignore` with `.gitignore` | `.dockerignore` | ✅ |
 
 **Build steps (implement-verify — documentation & ignore config):** Commit/stage `kb/roadmap.md` + update items 1–3 → Check — `task trace:trace` exits 0 (against existing requirements until Batch 2–5 update tests, or verify formatting/links).
 **Verify:** `git diff --stat` and `task trace:trace` (note: any newly added `REQ-*` `test` entries will be satisfied by Batches 2–5 before Batch 6 combined verify).
