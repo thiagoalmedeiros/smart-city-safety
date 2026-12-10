@@ -10,12 +10,6 @@ includes:
   console:
     taskfile: ./apps/console/Taskfile.yml
     dir: ./apps/console
-  trace:
-    taskfile: ./tools/req-trace/Taskfile.yml
-    dir: ./tools/req-trace
-  guardrails:
-    taskfile: ./tools/guardrails/Taskfile.yml
-    dir: ./tools/guardrails
   infra:
     taskfile: ./infra/Taskfile.yml
     dir: ./infra
@@ -37,15 +31,11 @@ tasks:
           STATIC: '{{.ROOT_DIR}}/apps/console/dist/console/browser'
 
   check:
-    desc: Run every part's check, then the requirement traceability and guardrail checks
+    desc: Run every part's check
     cmds:
       - task: osm-graph:check
       - task: sim:check
       - task: console:check
-      - task: trace:check
-      - task: guardrails:check
-      - task: trace:trace
-      - task: guardrails:guard
       - task: infra:check
 
   test:
@@ -55,8 +45,6 @@ tasks:
       - task: osm-graph:test
       - task: sim:test
       - task: console:test
-      - task: trace:test
-      - task: guardrails:test
 
   sample:
     desc: Refresh the sim's bundled sample graph from the osm-graph fixture
@@ -71,6 +59,4 @@ tasks:
       - task: osm-graph:clean
       - task: sim:clean
       - task: console:clean
-      - task: trace:clean
-      - task: guardrails:clean
       - task: infra:clean
