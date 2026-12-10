@@ -1,5 +1,3 @@
-// Types for the simulation API (kb/contracts/sim-api-v1.md) and the urban graph it serves.
-
 export type Mode = 'vehicle' | 'bike' | 'pedestrian' | 'tram';
 export type Layer = 'road' | 'bike' | 'crosswalk' | 'sidewalk' | 'rail';
 export type ConnectionStatus = 'connecting' | 'live' | 'offline';

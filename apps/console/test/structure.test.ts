@@ -15,7 +15,7 @@ function files(dir: string, ext: string): string[] {
 const read = (path: string) => readFileSync(path, 'utf8');
 const rel = (path: string) => relative(APP, path);
 const decorated = (dir: string) =>
-  files(join(APP, dir), '.ts').filter((f) => read(f).includes('@Component('));
+  files(join(APP, dir), '.ts').filter((filePath) => read(filePath).includes('@Component('));
 
 function importPattern(layers: readonly string[]): RegExp {
   return new RegExp(`['"](?:\\.\\.\\/)+(?:${layers.join('|')})\\/`);
@@ -87,14 +87,18 @@ describe('layer boundaries', () => {
   });
 
   it('REQ-CON-002 detects single/double quotes and arbitrary relative depths for cross-layer checks', () => {
-    expect(importPattern(['services']).test(`import { X } from '../services/x';`)).toBe(true);
-    expect(importPattern(['services']).test(`import { X } from "../../../services/x";`)).toBe(true);
-    expect(importPattern(['pages']).test(`import { Y } from "../../pages/y";`)).toBe(true);
+    expect(importPattern(['services']).test(`import { Example } from '../services/example';`)).toBe(
+      true,
+    );
+    expect(
+      importPattern(['services']).test(`import { Example } from "../../../services/example";`),
+    ).toBe(true);
+    expect(importPattern(['pages']).test(`import { Page } from "../../pages/page";`)).toBe(true);
     expect(hasDisallowedModelCode(`import { Injectable } from '@angular/core';`)).toBe(true);
     expect(
       hasDisallowedModelCode(`import { SimApiService } from "../services/sim-api.service";`),
     ).toBe(true);
-    expect(hasDisallowedModelCode(`const s = inject(Foo);`)).toBe(true);
+    expect(hasDisallowedModelCode(`const service = inject(Foo);`)).toBe(true);
   });
 
   it('REQ-CON-002 uses external templates and stylesheets everywhere', () => {

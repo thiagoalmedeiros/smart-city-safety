@@ -1,13 +1,6 @@
-/* ==========================================================================
-   Smart City Safety design tokens and global styles.
-   Light, calm surfaces around a dark "night street" map; amber signal accents
-   used sparingly. Component stylesheets use these tokens only.
-   ========================================================================== */
-
 :root {
   color-scheme: light;
 
-  /* Ink and surfaces */
   --scs-ink-strong: #14213d;
   --scs-ink: #2a3346;
   --scs-muted: #6b7385;
@@ -18,7 +11,6 @@
   --scs-glass: rgba(255, 255, 255, 0.86);
   --scs-glass-canvas: rgba(244, 245, 247, 0.84);
 
-  /* Interaction and signals */
   --scs-accent: #2b59c3;
   --scs-accent-soft: #e6ecfa;
   --scs-signal: #f2a900;
@@ -31,7 +23,6 @@
   --scs-danger: #c9353a;
   --scs-danger-soft: #fce8e8;
 
-  /* Hero and the lane-marking motif */
   --scs-on-dark: #ffffff;
   --scs-on-dark-muted: rgba(255, 255, 255, 0.78);
   --scs-hero-gradient:
@@ -40,7 +31,6 @@
   --scs-lane-marking: repeating-linear-gradient(90deg, #f2a900 0 26px, transparent 26px 42px);
   --scs-lane-line: rgba(242, 169, 0, 0.55);
 
-  /* Map (drawn on canvas from these values) */
   --scs-map-bg: #101a2e;
   --scs-map-intersection: #f2a900;
   --scs-layer-road: #34405a;
@@ -53,11 +43,9 @@
   --scs-mode-pedestrian: #7aa7ff;
   --scs-mode-tram: #ff6b6b;
 
-  /* Background glows */
   --scs-bg-glow-left: radial-gradient(circle at 0% 0%, rgba(43, 89, 195, 0.07), transparent 40%);
   --scs-bg-glow-right: radial-gradient(circle at 100% 0%, rgba(242, 169, 0, 0.06), transparent 36%);
 
-  /* Shape and depth */
   --scs-radius-sm: 8px;
   --scs-radius-md: 20px;
   --scs-radius-panel: 24px;
@@ -67,7 +55,6 @@
   --scs-shadow-md: 0 12px 32px rgba(20, 33, 61, 0.1);
   --scs-shadow-lg: 0 24px 70px rgba(20, 33, 61, 0.18);
 
-  /* Type */
   --scs-font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif;
   --scs-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;

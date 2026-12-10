@@ -17,7 +17,6 @@ interface Heading {
   subtitle: string;
 }
 
-// App shell: frosted sidebar, sticky top bar and the router outlet.
 @Component({
   selector: 'scs-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, StatusBadgeComponent],
@@ -36,7 +35,7 @@ export class App {
 
   protected readonly page = toSignal(
     this.router.events.pipe(
-      filter((e) => e instanceof NavigationEnd),
+      filter((event) => event instanceof NavigationEnd),
       map(() => headingOf(this.router.routerState.snapshot.root)),
     ),
     { initialValue: { heading: '', subtitle: '' } },

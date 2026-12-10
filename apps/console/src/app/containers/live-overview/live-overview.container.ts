@@ -17,7 +17,6 @@ const MODE_LABELS: Record<Mode, string> = {
 };
 const NONE = '—';
 
-// Live figures, legend and map for the running simulation.
 @Component({
   selector: 'scs-live-overview',
   imports: [HeroBannerComponent, KpiCardComponent, MapCanvasComponent, ModeLegendComponent],
@@ -30,25 +29,25 @@ export class LiveOverviewContainer {
   protected readonly agents = computed(() => this.api.state()?.agents ?? []);
 
   protected readonly figures = computed(() => {
-    const s = this.api.summary();
+    const summary = this.api.summary();
     return [
-      { label: 'Agents moving', value: s ? String(total(s.agents)) : NONE },
-      { label: 'Trips completed', value: s ? String(total(s.trips)) : NONE },
-      { label: 'Intersections', value: s ? String(s.intersections) : NONE },
-      { label: 'Simulated time', value: s ? clock(s.simTimeS) : NONE },
+      { label: 'Agents moving', value: summary ? String(total(summary.agents)) : NONE },
+      { label: 'Trips completed', value: summary ? String(total(summary.trips)) : NONE },
+      { label: 'Intersections', value: summary ? String(summary.intersections) : NONE },
+      { label: 'Simulated time', value: summary ? clock(summary.simTimeS) : NONE },
     ];
   });
 
   protected readonly legend = computed<LegendItem[]>(() => {
-    const s = this.api.summary();
-    return s
-      ? MODES.map((mode) => ({ mode, label: MODE_LABELS[mode], count: s.agents[mode] }))
+    const summary = this.api.summary();
+    return summary
+      ? MODES.map((mode) => ({ mode, label: MODE_LABELS[mode], count: summary.agents[mode] }))
       : [];
   });
 }
 
 function total(counts: ModeCounts): number {
-  return MODES.reduce((sum, m) => sum + counts[m], 0);
+  return MODES.reduce((sum, mode) => sum + counts[mode], 0);
 }
 
 function clock(seconds: number): string {

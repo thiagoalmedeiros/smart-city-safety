@@ -1,7 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import type { PlatformModule } from '../models/platform.model';
 
-// One catalogue of the platform's 16 modules; it mirrors kb/roadmap.md.
 const CATALOGUE: PlatformModule[] = [
   {
     id: 'urban-graph',

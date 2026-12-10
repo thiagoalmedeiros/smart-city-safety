@@ -16,7 +16,7 @@ function setup() {
 }
 
 function pending(http: HttpTestingController, url: string) {
-  return http.match((r) => r.url === url);
+  return http.match((request) => request.url === url);
 }
 
 describe('SimApiService', () => {
@@ -47,15 +47,15 @@ describe('SimApiService', () => {
     http.expectOne('/api/summary').flush(SUMMARY);
     let stateCalls = 0;
     let summaryCalls = 0;
-    for (let i = 0; i < 10; i++) {
+    for (let index = 0; index < 10; index++) {
       vi.advanceTimersByTime(100);
-      for (const r of pending(http, '/api/state')) {
+      for (const request of pending(http, '/api/state')) {
         stateCalls++;
-        r.flush(STATE);
+        request.flush(STATE);
       }
-      for (const r of pending(http, '/api/summary')) {
+      for (const request of pending(http, '/api/summary')) {
         summaryCalls++;
-        r.flush(SUMMARY);
+        request.flush(SUMMARY);
       }
     }
     expect(stateCalls).toBe(10);
@@ -67,7 +67,7 @@ describe('SimApiService', () => {
     http.expectOne('/api/graph').flush(GRAPH);
     const slow = http.expectOne('/api/state');
     vi.advanceTimersByTime(300);
-    expect(pending(http, '/api/state')).toHaveLength(0); // no new request while the slow one runs
+    expect(pending(http, '/api/state')).toHaveLength(0);
     slow.flush(STATE);
     vi.advanceTimersByTime(100);
     expect(pending(http, '/api/state')).toHaveLength(1);
@@ -91,7 +91,7 @@ describe('SimApiService', () => {
     vi.advanceTimersByTime(1000);
     http.expectOne('/api/graph').flush(GRAPH);
     expect(service.graph()).toEqual(GRAPH);
-    pending(http, '/api/summary').forEach((r) => r.flush(SUMMARY));
+    pending(http, '/api/summary').forEach((request) => request.flush(SUMMARY));
     vi.advanceTimersByTime(1000);
     expect(pending(http, '/api/graph')).toHaveLength(0);
   });
@@ -114,13 +114,13 @@ describe('SimApiService', () => {
     vi.advanceTimersByTime(900);
     http.expectOne('/api/graph').flush(GRAPH);
     expect(service.status()).toBe('live');
-    pending(http, '/api/state').forEach((r) => r.flush(STATE));
-    pending(http, '/api/summary').forEach((r) => r.flush(SUMMARY));
+    pending(http, '/api/state').forEach((request) => request.flush(STATE));
+    pending(http, '/api/summary').forEach((request) => request.flush(SUMMARY));
   });
 
   it('REQ-CON-003 stops polling when the app is destroyed', () => {
     const { http } = setup();
-    http.match(() => true).forEach((r) => r.flush({}));
+    http.match(() => true).forEach((request) => request.flush({}));
     TestBed.resetTestingModule();
     vi.advanceTimersByTime(2000);
     expect(http.match(() => true)).toHaveLength(0);

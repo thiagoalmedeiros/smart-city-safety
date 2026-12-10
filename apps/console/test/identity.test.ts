@@ -13,8 +13,11 @@ function cssFiles(dir: string): string[] {
   });
 }
 
-const tokensUsed = (css: string) => [...css.matchAll(/var\((--scs-[a-z0-9-]+)/g)].map((m) => m[1]!);
-const tokensDefined = new Set([...GLOBAL.matchAll(/(--scs-[a-z0-9-]+)\s*:/g)].map((m) => m[1]!));
+const tokensUsed = (css: string) =>
+  [...css.matchAll(/var\((--scs-[a-z0-9-]+)/g)].map((match) => match[1]!);
+const tokensDefined = new Set(
+  [...GLOBAL.matchAll(/(--scs-[a-z0-9-]+)\s*:/g)].map((match) => match[1]!),
+);
 
 describe('visual identity', () => {
   it('REQ-CON-007 defines the design tokens once in the global stylesheet', () => {

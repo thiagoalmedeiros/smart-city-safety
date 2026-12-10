@@ -5,7 +5,6 @@ import type { ConnectionStatus, SimState, SimSummary, UrbanGraph } from '../mode
 const STATE_EVERY_MS = 100;
 const SUMMARY_EVERY_MS = 1000;
 
-// Reads the simulation API (kb/contracts/sim-api-v1.md) and keeps the latest answers in signals.
 @Injectable({ providedIn: 'root' })
 export class SimApiService {
   private readonly http = inject(HttpClient);
@@ -51,10 +50,9 @@ export class SimApiService {
     });
   }
 
-  // Requests `url` now and then every `everyMs`, skipping a beat while a request is in flight.
-  private poll<T>(
+  private poll<TValue>(
     url: string,
-    target: WritableSignal<T | null>,
+    target: WritableSignal<TValue | null>,
     everyMs: number,
     onTick?: () => void,
   ): () => void {
@@ -63,7 +61,7 @@ export class SimApiService {
       onTick?.();
       if (busy) return;
       busy = true;
-      this.http.get<T>(url).subscribe({
+      this.http.get<TValue>(url).subscribe({
         next: (value) => {
           busy = false;
           target.set(value);

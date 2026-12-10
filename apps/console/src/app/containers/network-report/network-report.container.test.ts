@@ -4,10 +4,15 @@ import type { GraphEdge, GraphNode, UrbanGraph } from '../../models/sim.model';
 import { SimApiService } from '../../services/sim-api.service';
 import { NetworkReportContainer } from './network-report.container';
 
-const node = (id: string, x: number, y: number, kind: Partial<GraphNode> = {}): GraphNode => ({
+const node = (
+  id: string,
+  eastMeters: number,
+  northMeters: number,
+  kind: Partial<GraphNode> = {},
+): GraphNode => ({
   id,
-  x,
-  y,
+  x: eastMeters,
+  y: northMeters,
   intersection: false,
   crossing: false,
   levelCrossing: false,
@@ -89,7 +94,7 @@ describe('NetworkReportContainer', () => {
       edges: [],
     };
     const el = await render(mixed);
-    expect(rowsOf(el, '.node-table').map((r) => r[0])).toEqual([
+    expect(rowsOf(el, '.node-table').map((row) => row[0])).toEqual([
       '1001',
       '1005',
       'alpha',

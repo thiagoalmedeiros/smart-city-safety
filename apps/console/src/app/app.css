@@ -25,7 +25,6 @@
   border-bottom: 2px dashed var(--scs-lane-line);
 }
 
-/* A small signal head: stop, wait, go. */
 .brand-mark {
   display: inline-flex;
   flex-direction: column;
