@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { run } from '../src/cli.ts';
+import { isMainEntry, run, runCliIfDirect } from '../src/cli.ts';
 import { SimDatabase } from '../src/db.ts';
 
 const GRAPH = fileURLToPath(new URL('../fixtures/corridor.graph.json', import.meta.url));
@@ -18,31 +18,34 @@ function io() {
   return {
     out,
     err,
-    io: { stdout: (t: string) => out.push(t), stderr: (t: string) => err.push(t) },
+    io: { stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text) },
   };
 }
 
 describe('sim command line', () => {
   it('REQ-SIM-009 runs headless for N ticks and prints totals and the state hash', async () => {
-    const a = io();
+    const firstCapture = io();
     const result = await run(
       ['demo', '--graph', GRAPH, '--headless', '--ticks', '50', '--seed', '7'],
-      a.io,
+      firstCapture.io,
     );
     expect(result.code).toBe(0);
-    const text = a.out.join('');
+    const text = firstCapture.out.join('');
     expect(text).toMatch(/graph corridor\.osm: 81 nodes, 106 edges, 12 intersections/);
     expect(text).toMatch(/agents vehicle 40, bike 15, pedestrian 30, tram 2/);
     expect(text).toMatch(/ticks 50 \(5\.0 s simulated\), frames 4350/);
     expect(text).toMatch(/state hash [0-9a-f]{64}/);
 
-    const b = io();
-    await run(['demo', '--graph', GRAPH, '--headless', '--ticks', '50', '--seed', '7'], b.io);
-    expect(b.out.join('')).toBe(text);
+    const secondCapture = io();
+    await run(
+      ['demo', '--graph', GRAPH, '--headless', '--ticks', '50', '--seed', '7'],
+      secondCapture.io,
+    );
+    expect(secondCapture.out.join('')).toBe(text);
   });
 
   it('REQ-SIM-009 honours agent counts', async () => {
-    const a = io();
+    const capture = io();
     await run(
       [
         'demo',
@@ -60,19 +63,19 @@ describe('sim command line', () => {
         '--trams',
         '1',
       ],
-      a.io,
+      capture.io,
     );
-    expect(a.out.join('')).toMatch(/agents vehicle 3, bike 0, pedestrian 1, tram 1/);
+    expect(capture.out.join('')).toMatch(/agents vehicle 3, bike 0, pedestrian 1, tram 1/);
   });
 
   it('REQ-SIM-009 starts the server and prints its address', async () => {
-    const a = io();
+    const capture = io();
     const result = await run(
       ['demo', '--graph', GRAPH, '--port', '0', '--host', '127.0.0.1'],
-      a.io,
+      capture.io,
     );
     expect(result.code).toBe(0);
-    expect(a.out.join('')).toMatch(/demo running at http:\/\/127\.0\.0\.1:\d+/);
+    expect(capture.out.join('')).toMatch(/demo running at http:\/\/127\.0\.0\.1:\d+/);
     const state = await (await fetch(`${result.server!.url}/api/state`)).json();
     expect(state.agents).toHaveLength(87);
     await result.server!.close();
@@ -81,8 +84,11 @@ describe('sim command line', () => {
   it('REQ-SIM-009 serves a static folder given with --static', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'sim-cli-static-'));
     writeFileSync(join(dir, 'index.html'), '<!doctype html><app-root></app-root>');
-    const a = io();
-    const result = await run(['demo', '--graph', GRAPH, '--port', '0', '--static', dir], a.io);
+    const capture = io();
+    const result = await run(
+      ['demo', '--graph', GRAPH, '--port', '0', '--static', dir],
+      capture.io,
+    );
     expect(result.code).toBe(0);
     expect(await (await fetch(result.server!.url)).text()).toContain('<app-root>');
     await result.server!.close();
@@ -106,9 +112,9 @@ describe('sim command line', () => {
       ['demo', '--graph', GRAPH, '--static', join(dir, 'no-such-folder')],
     ];
     for (const argv of cases) {
-      const a = io();
-      expect((await run(argv, a.io)).code, argv.join(' ')).toBe(1);
-      expect(a.err.join('')).toMatch(/sim: |usage: sim/);
+      const capture = io();
+      expect((await run(argv, capture.io)).code, argv.join(' ')).toBe(1);
+      expect(capture.err.join('')).toMatch(/sim: |usage: sim/);
     }
   });
 
@@ -165,29 +171,96 @@ describe('sim command line', () => {
     const closeSpy = vi.spyOn(SimDatabase.prototype, 'close');
     const blocker = createServer();
     try {
-      const a = io();
+      const firstCapture = io();
       const missingStatic = await run(
         ['demo', '--graph', GRAPH, '--static', join(dir, 'missing-static')],
-        a.io,
+        firstCapture.io,
       );
       expect(missingStatic.code).toBe(1);
-      expect(a.err.join('')).toMatch(/has no index\.html/);
+      expect(firstCapture.err.join('')).toMatch(/has no index\.html/);
       expect(closeSpy).toHaveBeenCalledTimes(1);
 
       await new Promise<void>((resolveListen) => blocker.listen(0, '127.0.0.1', resolveListen));
       const { port } = blocker.address() as AddressInfo;
-      const b = io();
+      const secondCapture = io();
       const portBusy = await run(
         ['demo', '--graph', GRAPH, '--host', '127.0.0.1', '--port', String(port)],
-        b.io,
+        secondCapture.io,
       );
       expect(portBusy.code).toBe(1);
-      expect(b.err.join('')).toMatch(/EADDRINUSE|sim:/);
+      expect(secondCapture.err.join('')).toMatch(/EADDRINUSE|sim:/);
       expect(closeSpy).toHaveBeenCalledTimes(2);
     } finally {
       closeSpy.mockRestore();
       await new Promise<void>((resolveClose) => blocker.close(() => resolveClose()));
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('REQ-SIM-009 detects direct entrypoint and handles both direct and indirect invocation', async () => {
+    expect(isMainEntry('')).toBe(false);
+    expect(isMainEntry('/nonexistent/sim-cli-entry.ts')).toBe(false);
+    expect(isMainEntry(GRAPH)).toBe(false);
+    expect(isMainEntry(CLI)).toBe(true);
+
+    expect(await runCliIfDirect('')).toBeNull();
+    expect(await runCliIfDirect(GRAPH)).toBeNull();
+
+    const previousExitCode = process.exitCode;
+    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    const signalHandlers = new Map<string, () => void>();
+    const onceSpy = vi.spyOn(process, 'once').mockImplementation(((
+      signal: string,
+      handler: () => void,
+    ) => {
+      signalHandlers.set(signal, handler);
+      return process;
+    }) as typeof process.once);
+    const exitSpy = vi
+      .spyOn(process, 'exit')
+      .mockImplementation((() => undefined) as unknown as typeof process.exit);
+
+    try {
+      const headlessResult = await runCliIfDirect(CLI, [
+        'demo',
+        '--graph',
+        GRAPH,
+        '--headless',
+        '--ticks',
+        '2',
+      ]);
+      expect(headlessResult?.code).toBe(0);
+      expect(process.exitCode).toBe(0);
+      expect(stdoutSpy).toHaveBeenCalled();
+
+      const errorResult = await runCliIfDirect(CLI, ['explode']);
+      expect(errorResult?.code).toBe(1);
+      expect(process.exitCode).toBe(1);
+      expect(stderrSpy).toHaveBeenCalled();
+
+      const serverResult = await runCliIfDirect(CLI, [
+        'demo',
+        '--graph',
+        GRAPH,
+        '--port',
+        '0',
+        '--host',
+        '127.0.0.1',
+      ]);
+      expect(serverResult?.code).toBe(0);
+      expect(serverResult?.server).toBeDefined();
+      expect(signalHandlers.has('SIGINT')).toBe(true);
+      expect(signalHandlers.has('SIGTERM')).toBe(true);
+
+      signalHandlers.get('SIGINT')!();
+      await vi.waitFor(() => expect(exitSpy).toHaveBeenCalledWith(0));
+    } finally {
+      stdoutSpy.mockRestore();
+      stderrSpy.mockRestore();
+      onceSpy.mockRestore();
+      exitSpy.mockRestore();
+      process.exitCode = previousExitCode;
     }
   });
 });

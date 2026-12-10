@@ -1,4 +1,3 @@
-// Public ESM entrypoint for @scs/sim.
 export { openDatabase, SimDatabase, type Counts, type EdgeRow, type Frame } from './db.ts';
 export {
   loadGraph,

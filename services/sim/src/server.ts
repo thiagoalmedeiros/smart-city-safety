@@ -1,5 +1,3 @@
-// HTTP server for the live demo: the JSON API (kb/contracts/sim-api-v1.md) and, optionally,
-// the built console as static files.
 import { readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -14,9 +12,9 @@ export interface ServerOptions {
   sim: Simulation;
   host: string;
   port: number;
-  tickMs: number; // wall-clock milliseconds per tick; 0 stops the clock (tests step by hand)
-  keepTicks: number; // frames kept in the database
-  staticDir: string | null; // folder with the built console, or null for the API only
+  tickMs: number;
+  keepTicks: number;
+  staticDir: string | null;
 }
 
 export interface DemoServer {
@@ -50,7 +48,12 @@ export async function startServer(options: ServerOptions): Promise<DemoServer> {
     '/api/state': () =>
       JSON.stringify({
         tick: sim.tick,
-        agents: sim.agents().map(({ id, mode, x, y }) => ({ id, mode, x, y })),
+        agents: sim.agents().map(({ id, mode, x: eastMeters, y: northMeters }) => ({
+          id,
+          mode,
+          x: eastMeters,
+          y: northMeters,
+        })),
       }),
     '/api/summary': () =>
       JSON.stringify({
@@ -104,7 +107,6 @@ export async function startServer(options: ServerOptions): Promise<DemoServer> {
   };
 }
 
-// A file inside `root`, index.html for app routes (no extension), or 404. Never leaves `root`.
 function staticFile(root: string, rawPath: string): Reply {
   let path: string;
   try {

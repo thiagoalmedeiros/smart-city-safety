@@ -1,4 +1,3 @@
-// Moves vehicles, bikes, pedestrians and trams along their mode networks, one tick at a time.
 import { createHash } from 'node:crypto';
 import type { Frame, SimDatabase } from './db.ts';
 import type { GraphEdge, UrbanGraph } from './graph.ts';
@@ -13,7 +12,7 @@ export interface SimOptions {
   graph: UrbanGraph;
   db: SimDatabase;
   seed: number;
-  dt: number; // seconds per tick
+  dt: number;
   counts: AgentCounts;
 }
 
@@ -60,7 +59,7 @@ export class Simulation {
     this.db = options.db;
     this.dt = options.dt;
     this.rng = seededRng(options.seed);
-    this.edges = new Map(options.graph.edges.map((e) => [e.id, e]));
+    this.edges = new Map(options.graph.edges.map((edge) => [edge.id, edge]));
     for (const mode of MODES) {
       const net = buildNetwork(options.graph, mode);
       const reachable = new Map<string, string[]>();
@@ -75,7 +74,7 @@ export class Simulation {
       this.networks.set(mode, { net, starts, reachable });
     }
     for (const mode of MODES) {
-      for (let i = 0; i < options.counts[mode]; i++) this.spawn(mode);
+      for (let index = 0; index < options.counts[mode]; index++) this.spawn(mode);
     }
   }
 
@@ -84,11 +83,11 @@ export class Simulation {
   }
 
   agents(): AgentState[] {
-    return this.list.map(({ id, mode, x, y, edgeId, trips }) => ({
+    return this.list.map(({ id, mode, x: eastMeters, y: northMeters, edgeId, trips }) => ({
       id,
       mode,
-      x,
-      y,
+      x: eastMeters,
+      y: northMeters,
       edgeId,
       trips,
     }));
@@ -113,13 +112,13 @@ export class Simulation {
   }
 
   stateHash(): string {
-    const state = this.list.map((a) => [
-      a.id,
-      a.mode,
-      a.edgeId,
-      a.x.toFixed(3),
-      a.y.toFixed(3),
-      a.trips,
+    const state = this.list.map((agent) => [
+      agent.id,
+      agent.mode,
+      agent.edgeId,
+      agent.x.toFixed(3),
+      agent.y.toFixed(3),
+      agent.trips,
     ]);
     return createHash('sha256')
       .update(JSON.stringify([this.tickCount, state]))
@@ -129,9 +128,9 @@ export class Simulation {
   summary(): SimSummary {
     const agents = zeroCounts();
     const trips = zeroCounts();
-    for (const a of this.list) {
-      agents[a.mode]++;
-      trips[a.mode] += a.trips;
+    for (const agent of this.list) {
+      agents[agent.mode]++;
+      trips[agent.mode] += agent.trips;
     }
     return {
       tick: this.tickCount,
@@ -161,14 +160,12 @@ export class Simulation {
     this.place(agent);
   }
 
-  // A trip from a random point of the mode's network, or null when the network is empty.
   private randomTrip(mode: Mode): Route | null {
     const { starts } = this.networks.get(mode)!;
     if (starts.length === 0) return null;
     return this.newRoute(mode, pick(this.rng, starts));
   }
 
-  // A route from `origin` to a random other node that can be reached.
   private newRoute(mode: Mode, origin: string): Route | null {
     const { net, reachable } = this.networks.get(mode)!;
     const targets = reachable.get(origin);
@@ -191,10 +188,9 @@ export class Simulation {
       if (agent.arcIndex === agent.route.arcs.length) {
         agent.trips++;
         const end = agent.route.nodes[agent.route.nodes.length - 1]!;
-        // At a dead end (no way on), start again from a random point of the network.
         agent.route = this.newRoute(agent.mode, end) ?? this.randomTrip(agent.mode) ?? agent.route;
         agent.arcIndex = 0;
-        break; // the rest of this tick's distance is spent turning around
+        break;
       }
     }
     this.place(agent);
@@ -204,9 +200,9 @@ export class Simulation {
     const arc = agent.route.arcs[agent.arcIndex]!;
     const edge = this.edges.get(arc.edgeId)!;
     const fraction = arc.lengthM === 0 ? 0 : agent.offsetM / arc.lengthM;
-    const [x, y] = pointAlong(edge.shape, arc.forward ? fraction : 1 - fraction);
-    agent.x = x;
-    agent.y = y;
+    const [eastMeters, northMeters] = pointAlong(edge.shape, arc.forward ? fraction : 1 - fraction);
+    agent.x = eastMeters;
+    agent.y = northMeters;
     agent.edgeId = edge.id;
   }
 }
@@ -222,8 +218,8 @@ function zeroCounts(): AgentCounts {
 function reachableTargets(net: Network, origin: string): string[] {
   const visited = new Set<string>([origin]);
   const queue = [origin];
-  for (let i = 0; i < queue.length; i++) {
-    const node = queue[i]!;
+  for (let index = 0; index < queue.length; index++) {
+    const node = queue[index]!;
     for (const arc of net.arcs.get(node) ?? []) {
       if (!visited.has(arc.to)) {
         visited.add(arc.to);
@@ -235,21 +231,28 @@ function reachableTargets(net: Network, origin: string): string[] {
   return [...visited].sort();
 }
 
-// The point at `fraction` (0..1) of the way along a polyline.
 function pointAlong(shape: [number, number][], fraction: number): [number, number] {
   const segments: number[] = [];
-  let total = 0;
-  for (let i = 1; i < shape.length; i++) {
-    const len = Math.hypot(shape[i]![0] - shape[i - 1]![0], shape[i]![1] - shape[i - 1]![1]);
-    segments.push(len);
-    total += len;
+  let totalLength = 0;
+  for (let index = 1; index < shape.length; index++) {
+    const segmentLength = Math.hypot(
+      shape[index]![0] - shape[index - 1]![0],
+      shape[index]![1] - shape[index - 1]![1],
+    );
+    segments.push(segmentLength);
+    totalLength += segmentLength;
   }
-  let target = fraction * total;
-  let i = 0;
-  while (i < segments.length - 1 && target > segments[i]!) target -= segments[i++]!;
-  const len = segments[i]!;
-  const t = len === 0 ? 0 : Math.min(1, target / len);
-  const [ax, ay] = shape[i]!;
-  const [bx, by] = shape[i + 1]!;
-  return [ax + (bx - ax) * t, ay + (by - ay) * t];
+  let targetDistance = fraction * totalLength;
+  let segmentIndex = 0;
+  while (segmentIndex < segments.length - 1 && targetDistance > segments[segmentIndex]!) {
+    targetDistance -= segments[segmentIndex++]!;
+  }
+  const segmentLength = segments[segmentIndex]!;
+  const segmentFraction = segmentLength === 0 ? 0 : Math.min(1, targetDistance / segmentLength);
+  const [startEast, startNorth] = shape[segmentIndex]!;
+  const [endEast, endNorth] = shape[segmentIndex + 1]!;
+  return [
+    startEast + (endEast - startEast) * segmentFraction,
+    startNorth + (endNorth - startNorth) * segmentFraction,
+  ];
 }

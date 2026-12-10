@@ -6,7 +6,7 @@ const SAMPLE = JSON.parse(
   readFileSync(new URL('../fixtures/corridor.graph.json', import.meta.url), 'utf8'),
 ) as UrbanGraph;
 
-function variant(change: (g: UrbanGraph) => void): unknown {
+function variant(change: (graph: UrbanGraph) => void): unknown {
   const copy = structuredClone(SAMPLE);
   change(copy);
   return copy;
@@ -22,44 +22,54 @@ describe('loadGraph', () => {
 
   it('REQ-SIM-001 rejects another schema or a non-object', () => {
     expect(() =>
-      loadGraph(variant((g) => ((g as { schema: string }).schema = 'urban-graph/2'))),
+      loadGraph(variant((graph) => ((graph as { schema: string }).schema = 'urban-graph/2'))),
     ).toThrow(/expected schema urban-graph\/1/);
     expect(() => loadGraph(null)).toThrow(/not an object/);
     expect(() => loadGraph({ schema: 'urban-graph/1' })).toThrow(/nodes and edges/);
   });
 
   it('REQ-SIM-001 rejects duplicate nodes, unknown endpoints, unknown layers and bad numbers', () => {
-    expect(() => loadGraph(variant((g) => g.nodes.push({ ...g.nodes[0]! })))).toThrow(
+    expect(() => loadGraph(variant((graph) => graph.nodes.push({ ...graph.nodes[0]! })))).toThrow(
       /duplicate node id/,
     );
-    expect(() => loadGraph(variant((g) => (g.edges[0]!.to = 'nowhere')))).toThrow(
+    expect(() => loadGraph(variant((graph) => (graph.edges[0]!.to = 'nowhere')))).toThrow(
       /edge w\d+:\d+ points to unknown node nowhere/,
     );
     expect(() =>
-      loadGraph(variant((g) => ((g.edges[0] as { layer: string }).layer = 'canal'))),
+      loadGraph(variant((graph) => ((graph.edges[0] as { layer: string }).layer = 'canal'))),
     ).toThrow(/unknown layer canal/);
-    expect(() => loadGraph(variant((g) => (g.nodes[0]!.x = Number.NaN)))).toThrow(
+    expect(() => loadGraph(variant((graph) => (graph.nodes[0]!.x = Number.NaN)))).toThrow(
       /node \S+ has a bad coordinate/,
     );
-    expect(() => loadGraph(variant((g) => (g.edges[0]!.lengthM = -1)))).toThrow(/bad length/);
-    expect(() => loadGraph(variant((g) => (g.edges[0]!.lengthM = Infinity)))).toThrow(/bad length/);
-    expect(() => loadGraph(variant((g) => (g.edges[0]!.shape = [[0, 0]])))).toThrow(/bad shape/);
+    expect(() => loadGraph(variant((graph) => (graph.edges[0]!.lengthM = -1)))).toThrow(
+      /bad length/,
+    );
+    expect(() => loadGraph(variant((graph) => (graph.edges[0]!.lengthM = Infinity)))).toThrow(
+      /bad length/,
+    );
+    expect(() => loadGraph(variant((graph) => (graph.edges[0]!.shape = [[0, 0]])))).toThrow(
+      /bad shape/,
+    );
   });
 
   it('REQ-SIM-001 delegates validation to @scs/osm-graph for null entries, duplicate edge ids and missing road', () => {
     expect(() =>
-      loadGraph(variant((g) => g.nodes.push(null as unknown as UrbanGraph['nodes'][number]))),
+      loadGraph(
+        variant((graph) => graph.nodes.push(null as unknown as UrbanGraph['nodes'][number])),
+      ),
     ).toThrow(/node must be an object/);
     expect(() =>
-      loadGraph(variant((g) => g.edges.push(null as unknown as UrbanGraph['edges'][number]))),
+      loadGraph(
+        variant((graph) => graph.edges.push(null as unknown as UrbanGraph['edges'][number])),
+      ),
     ).toThrow(/edge must be an object/);
-    expect(() => loadGraph(variant((g) => g.edges.push({ ...g.edges[0]! })))).toThrow(
+    expect(() => loadGraph(variant((graph) => graph.edges.push({ ...graph.edges[0]! })))).toThrow(
       /duplicate edge id/,
     );
     expect(() =>
       loadGraph(
-        variant((g) => {
-          const roadEdge = g.edges.find((e) => e.layer === 'road')!;
+        variant((graph) => {
+          const roadEdge = graph.edges.find((edge) => edge.layer === 'road')!;
           roadEdge.road = null;
         }),
       ),
@@ -94,7 +104,7 @@ describe('loadGraph', () => {
       </osm>
     `;
     const graph = exportedLoadGraph(buildUrbanGraph(parseOsm(osm), { source: 'dual.osm' }));
-    expect(graph.edges.map((e) => e.id).sort()).toEqual(['w42:rail:0', 'w42:road:0']);
+    expect(graph.edges.map((edge) => edge.id).sort()).toEqual(['w42:rail:0', 'w42:road:0']);
 
     const db = openDatabase();
     db.insertGraph(graph);

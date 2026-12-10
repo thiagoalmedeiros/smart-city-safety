@@ -29,19 +29,19 @@ describe('in-memory database', () => {
     });
     expect(db.edge('missing')).toBeNull();
     expect(db.edgeIdsByLayer('rail')).toEqual(
-      GRAPH.edges.filter((e) => e.layer === 'rail').map((e) => e.id),
+      GRAPH.edges.filter((edge) => edge.layer === 'rail').map((edge) => edge.id),
     );
     expect(db.intersectionCount()).toBe(12);
     db.close();
   });
 
   it('REQ-SIM-002 keeps every database separate', () => {
-    const a = openDatabase();
-    const b = openDatabase();
-    a.insertGraph(GRAPH);
-    expect(b.counts().nodes).toBe(0);
-    a.close();
-    b.close();
+    const firstDb = openDatabase();
+    const secondDb = openDatabase();
+    firstDb.insertGraph(GRAPH);
+    expect(secondDb.counts().nodes).toBe(0);
+    firstDb.close();
+    secondDb.close();
   });
 
   it('REQ-SIM-002 rolls back a batch that fails part-way', () => {
@@ -88,7 +88,7 @@ describe('in-memory database', () => {
       })),
     );
     db.pruneFramesBefore(3);
-    expect(db.frames(0, 10).map((f) => f.tick)).toEqual([3, 4]);
+    expect(db.frames(0, 10).map((frame) => frame.tick)).toEqual([3, 4]);
     db.close();
   });
 });

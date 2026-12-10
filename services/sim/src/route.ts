@@ -1,4 +1,3 @@
-// Shortest route by length (Dijkstra with a binary heap).
 import type { Arc, Network } from './network.ts';
 
 export interface Route {
@@ -15,11 +14,11 @@ export function shortestRoute(net: Network, from: string, to: string): Route | n
   heap.push(0, from);
 
   while (heap.size > 0) {
-    const [d, node] = heap.pop();
-    if (d > dist.get(node)!) continue; // stale entry
+    const [distance, node] = heap.pop();
+    if (distance > dist.get(node)!) continue;
     if (node === to) break;
     for (const arc of net.arcs.get(node) ?? []) {
-      const next = d + arc.lengthM;
+      const next = distance + arc.lengthM;
       if (next < (dist.get(arc.to) ?? Infinity)) {
         dist.set(arc.to, next);
         via.set(arc.to, { prev: node, arc });
@@ -50,12 +49,12 @@ class MinHeap {
   push(key: number, value: string): void {
     const items = this.items;
     items.push([key, value]);
-    let i = items.length - 1;
-    while (i > 0) {
-      const parent = (i - 1) >> 1;
+    let index = items.length - 1;
+    while (index > 0) {
+      const parent = (index - 1) >> 1;
       if (items[parent]![0] <= key) break;
-      [items[i], items[parent]] = [items[parent]!, items[i]!];
-      i = parent;
+      [items[index], items[parent]] = [items[parent]!, items[index]!];
+      index = parent;
     }
   }
 
@@ -65,16 +64,20 @@ class MinHeap {
     const last = items.pop()!;
     if (items.length > 0) {
       items[0] = last;
-      let i = 0;
+      let index = 0;
       for (;;) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        if (l < items.length && items[l]![0] < items[m]![0]) m = l;
-        if (r < items.length && items[r]![0] < items[m]![0]) m = r;
-        if (m === i) break;
-        [items[i], items[m]] = [items[m]!, items[i]!];
-        i = m;
+        const leftChild = 2 * index + 1;
+        const rightChild = leftChild + 1;
+        let smallest = index;
+        if (leftChild < items.length && items[leftChild]![0] < items[smallest]![0]) {
+          smallest = leftChild;
+        }
+        if (rightChild < items.length && items[rightChild]![0] < items[smallest]![0]) {
+          smallest = rightChild;
+        }
+        if (smallest === index) break;
+        [items[index], items[smallest]] = [items[smallest]!, items[index]!];
+        index = smallest;
       }
     }
     return top;
