@@ -1,9 +1,9 @@
 version: '3'
 
-# services/sim: simulation service with an in-memory SQLite database and a live canvas demo.
-# Runs on its own: `task check` and `task demo` here need nothing outside this folder
-# (the demo uses the bundled fixtures/corridor.graph.json unless GRAPH=... is given, and serves
-# only the API unless STATIC=<folder with a built console> is given).
+# services/sim: simulation service with an in-memory SQLite database, JSON API, and static console serving.
+# Needs @scs/osm-graph built (`task osm-graph:build` at repo root) before `task check` / `task build`.
+# The demo uses bundled fixtures/corridor.graph.json unless GRAPH=... is given, and serves
+# only the API unless STATIC=<folder with a built console> is given.
 
 vars:
   GRAPH: '{{.GRAPH | default "fixtures/corridor.graph.json"}}'

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // sim demo --graph <file> [--static <dir>] [--port 8080] [--host 127.0.0.1] [--seed 42]
 //          [--vehicles 40] [--bikes 15] [--pedestrians 30] [--trams 2] [--headless --ticks N]
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { openDatabase } from './db.ts';
+import { fileURLToPath } from 'node:url';
+import { openDatabase, type SimDatabase } from './db.ts';
 import { loadGraph } from './graph.ts';
 import { createSimulation, type AgentCounts } from './simulation.ts';
 import { startServer, type DemoServer } from './server.ts';
@@ -50,9 +50,10 @@ export async function run(argv: string[], io: CliIo): Promise<RunResult> {
     io.stderr(options === '' ? USAGE : `sim: ${options}\n${USAGE}`);
     return { code: 1 };
   }
+  let db: SimDatabase | undefined;
   try {
     const graph = loadGraph(JSON.parse(readFileSync(options.graph, 'utf8')));
-    const db = openDatabase();
+    db = openDatabase();
     db.insertGraph(graph);
     const n = options.numbers;
     const counts: AgentCounts = {
@@ -74,6 +75,7 @@ export async function run(argv: string[], io: CliIo): Promise<RunResult> {
       io.stdout(`trips completed ${formatCounts(s.trips)}\n`);
       io.stdout(`state hash ${sim.stateHash()}\n`);
       db.close();
+      db = undefined;
       return { code: 0 };
     }
 
@@ -94,6 +96,7 @@ export async function run(argv: string[], io: CliIo): Promise<RunResult> {
     io.stdout(`demo running at ${server.url} (Ctrl+C to stop)\n`);
     return { code: 0, server };
   } catch (error) {
+    db?.close();
     io.stderr(`sim: ${(error as Error).message}\n`);
     return { code: 1 };
   }
@@ -137,7 +140,17 @@ function formatCounts(c: AgentCounts): string {
 }
 
 /* v8 ignore start -- program entry, covered by the "runs as a program" test in a child process */
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+function isMainEntry(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(entry);
+  } catch {
+    return false;
+  }
+}
+
+if (isMainEntry()) {
   const io: CliIo = {
     stdout: (t) => process.stdout.write(t),
     stderr: (t) => process.stderr.write(t),

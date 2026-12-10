@@ -130,6 +130,22 @@ describe('demo server', () => {
     expect((await fetch(`${url}/api/graph`, { method: 'POST' })).status).toBe(404);
   });
 
+  it('REQ-SIM-008 serves index.html when staticDir leaf has a dot and returns 404 for unknown /api/* paths', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sim-static-dot-'));
+    const dottedSite = join(dir, 'site.v1');
+    mkdirSync(dottedSite, { recursive: true });
+    writeFileSync(join(dottedSite, 'index.html'), '<!doctype html><app-root></app-root>');
+
+    const { url } = await start(0, 600, dottedSite);
+    const rootRes = await fetch(url);
+    expect(rootRes.status).toBe(200);
+    expect(rootRes.headers.get('content-type')).toMatch(/text\/html/);
+    expect(await rootRes.text()).toContain('<app-root>');
+
+    expect((await fetch(`${url}/api`)).status).toBe(404);
+    expect((await fetch(`${url}/api/unknown`)).status).toBe(404);
+  });
+
   it('REQ-SIM-008 runs the simulation clock and keeps a bounded frame window', async () => {
     const { db, sim } = await start(5, 3);
     await new Promise((resolve) => setTimeout(resolve, 120));

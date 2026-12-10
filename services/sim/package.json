@@ -3,13 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Simulation service: loads an urban graph into an in-memory SQLite database, moves vehicles, bikes, pedestrians and trams, and serves a live canvas demo.",
+  "description": "Simulation service: loads an urban graph into an in-memory SQLite database, moves vehicles, bikes, pedestrians and trams, and serves the simulation API and built console.",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.12"
   },
   "bin": {
     "sim": "./dist/cli.js"
+  },
+  "dependencies": {
+    "@scs/osm-graph": "file:../../libs/osm-graph"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

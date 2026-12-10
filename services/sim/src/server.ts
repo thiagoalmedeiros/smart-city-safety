@@ -65,6 +65,7 @@ export async function startServer(options: ServerOptions): Promise<DemoServer> {
     const rawPath = (req.url ?? '/').split('?')[0]!;
     const endpoint = api[rawPath];
     if (endpoint !== undefined) return [200, 'application/json', endpoint()];
+    if (rawPath === '/api' || rawPath.startsWith('/api/')) return NOT_FOUND;
     if (root === null)
       return rawPath === '/' ? [200, 'text/plain; charset=utf-8', API_HINT] : NOT_FOUND;
     return staticFile(root, rawPath);
@@ -75,9 +76,13 @@ export async function startServer(options: ServerOptions): Promise<DemoServer> {
     res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }).end(body);
   });
 
-  await new Promise<void>((resolveListen) =>
-    server.listen(options.port, options.host, resolveListen),
-  );
+  await new Promise<void>((resolveListen, rejectListen) => {
+    server.once('error', rejectListen);
+    server.listen(options.port, options.host, () => {
+      server.off('error', rejectListen);
+      resolveListen();
+    });
+  });
   const { port } = server.address() as AddressInfo;
 
   const clock =
@@ -107,9 +112,14 @@ function staticFile(root: string, rawPath: string): Reply {
   } catch {
     return NOT_FOUND;
   }
-  const target = resolve(root, '.' + normalize('/' + path));
+  const normalizedPath = normalize('/' + path);
+  const target = resolve(root, '.' + normalizedPath);
   if (target !== root && !target.startsWith(root + sep)) return NOT_FOUND;
-  const file = isFile(target) ? target : extname(target) === '' ? join(root, 'index.html') : null;
+  const file = isFile(target)
+    ? target
+    : extname(normalizedPath) === ''
+      ? join(root, 'index.html')
+      : null;
   if (file === null || !isFile(file)) return NOT_FOUND;
   return [200, CONTENT_TYPES[extname(file)] ?? 'application/octet-stream', readFileSync(file)];
 }

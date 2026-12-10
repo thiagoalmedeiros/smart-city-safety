@@ -1,10 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { run } from '../src/cli.ts';
+import { SimDatabase } from '../src/db.ts';
 
 const GRAPH = fileURLToPath(new URL('../fixtures/corridor.graph.json', import.meta.url));
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
@@ -129,5 +132,62 @@ describe('sim command line', () => {
     expect(() => exec(['demo', '--graph', 'missing.json', '--headless', '--ticks', '5'])).toThrow(
       /Command failed/,
     );
+
+    const dir = mkdtempSync(join(tmpdir(), 'sim-symlink-'));
+    try {
+      const link = join(dir, 'sim');
+      symlinkSync(CLI, link);
+      expect(
+        execFileSync(
+          process.execPath,
+          [
+            '--experimental-strip-types',
+            '--experimental-sqlite',
+            '--disable-warning=ExperimentalWarning',
+            link,
+            'demo',
+            '--graph',
+            GRAPH,
+            '--headless',
+            '--ticks',
+            '5',
+          ],
+          { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+        ),
+      ).toMatch(/state hash/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('REQ-SIM-009 closes db cleanly when run fails after openDatabase', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sim-cli-close-'));
+    const closeSpy = vi.spyOn(SimDatabase.prototype, 'close');
+    const blocker = createServer();
+    try {
+      const a = io();
+      const missingStatic = await run(
+        ['demo', '--graph', GRAPH, '--static', join(dir, 'missing-static')],
+        a.io,
+      );
+      expect(missingStatic.code).toBe(1);
+      expect(a.err.join('')).toMatch(/has no index\.html/);
+      expect(closeSpy).toHaveBeenCalledTimes(1);
+
+      await new Promise<void>((resolveListen) => blocker.listen(0, '127.0.0.1', resolveListen));
+      const { port } = blocker.address() as AddressInfo;
+      const b = io();
+      const portBusy = await run(
+        ['demo', '--graph', GRAPH, '--host', '127.0.0.1', '--port', String(port)],
+        b.io,
+      );
+      expect(portBusy.code).toBe(1);
+      expect(b.err.join('')).toMatch(/EADDRINUSE|sim:/);
+      expect(closeSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      closeSpy.mockRestore();
+      await new Promise<void>((resolveClose) => blocker.close(() => resolveClose()));
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

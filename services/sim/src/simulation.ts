@@ -40,14 +40,18 @@ interface Agent extends AgentState {
   offsetM: number;
 }
 
-const ROUTE_ATTEMPTS = 25;
+interface ModeNetwork {
+  net: Network;
+  starts: string[];
+  reachable: Map<string, string[]>;
+}
 
 export class Simulation {
   private readonly db: SimDatabase;
   private readonly dt: number;
   private readonly rng: Rng;
   private readonly edges: Map<string, GraphEdge>;
-  private readonly networks = new Map<Mode, { net: Network; starts: string[] }>();
+  private readonly networks = new Map<Mode, ModeNetwork>();
   private readonly list: Agent[] = [];
   private tickCount = 0;
   private frameCount = 0;
@@ -59,7 +63,16 @@ export class Simulation {
     this.edges = new Map(options.graph.edges.map((e) => [e.id, e]));
     for (const mode of MODES) {
       const net = buildNetwork(options.graph, mode);
-      this.networks.set(mode, { net, starts: [...net.arcs.keys()].sort() });
+      const reachable = new Map<string, string[]>();
+      const starts: string[] = [];
+      for (const origin of [...net.arcs.keys()].sort()) {
+        const targets = reachableTargets(net, origin);
+        if (targets.length > 0) {
+          reachable.set(origin, targets);
+          starts.push(origin);
+        }
+      }
+      this.networks.set(mode, { net, starts, reachable });
     }
     for (const mode of MODES) {
       for (let i = 0; i < options.counts[mode]; i++) this.spawn(mode);
@@ -157,15 +170,10 @@ export class Simulation {
 
   // A route from `origin` to a random other node that can be reached.
   private newRoute(mode: Mode, origin: string): Route | null {
-    const { net } = this.networks.get(mode)!;
-    const targets = [...net.nodes].sort();
-    for (let i = 0; i < ROUTE_ATTEMPTS; i++) {
-      const target = pick(this.rng, targets);
-      if (target === origin) continue;
-      const route = shortestRoute(net, origin, target);
-      if (route !== null) return route;
-    }
-    return null;
+    const { net, reachable } = this.networks.get(mode)!;
+    const targets = reachable.get(origin);
+    if (targets === undefined) return null;
+    return shortestRoute(net, origin, pick(this.rng, targets));
   }
 
   private advance(agent: Agent, distanceM: number): void {
@@ -209,6 +217,22 @@ export function createSimulation(options: SimOptions): Simulation {
 
 function zeroCounts(): AgentCounts {
   return { vehicle: 0, bike: 0, pedestrian: 0, tram: 0 };
+}
+
+function reachableTargets(net: Network, origin: string): string[] {
+  const visited = new Set<string>([origin]);
+  const queue = [origin];
+  for (let i = 0; i < queue.length; i++) {
+    const node = queue[i]!;
+    for (const arc of net.arcs.get(node) ?? []) {
+      if (!visited.has(arc.to)) {
+        visited.add(arc.to);
+        queue.push(arc.to);
+      }
+    }
+  }
+  visited.delete(origin);
+  return [...visited].sort();
 }
 
 // The point at `fraction` (0..1) of the way along a polyline.
