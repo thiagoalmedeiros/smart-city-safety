@@ -1,4 +1,3 @@
-// Directed travel networks, one per mode, built from the urban graph.
 import type { GraphEdge, UrbanGraph } from './graph.ts';
 import type { Mode } from './modes.ts';
 
@@ -6,7 +5,7 @@ export interface Arc {
   edgeId: string;
   to: string;
   lengthM: number;
-  forward: boolean; // true when travelling in the edge's shape order
+  forward: boolean;
 }
 
 export interface Network {

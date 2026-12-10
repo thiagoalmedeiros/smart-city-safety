@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// sim demo --graph <file> [--static <dir>] [--port 8080] [--host 127.0.0.1] [--seed 42]
-//          [--vehicles 40] [--bikes 15] [--pedestrians 30] [--trams 2] [--headless --ticks N]
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,8 +19,8 @@ export interface RunResult {
 
 const USAGE =
   'usage: sim demo --graph <file> [--static <dir>] [--port 8080] [--host 127.0.0.1] [--seed 42] [--vehicles 40] [--bikes 15] [--pedestrians 30] [--trams 2] [--headless --ticks N]\n';
-const TICK_S = 0.1; // simulated seconds per tick
-const TICK_MS = 100; // real time per tick in the live demo
+const TICK_S = 0.1;
+const TICK_MS = 100;
 const KEEP_TICKS = 600;
 
 const NUMBER_OPTIONS = [
@@ -55,24 +53,26 @@ export async function run(argv: string[], io: CliIo): Promise<RunResult> {
     const graph = loadGraph(JSON.parse(readFileSync(options.graph, 'utf8')));
     db = openDatabase();
     db.insertGraph(graph);
-    const n = options.numbers;
+    const numbers = options.numbers;
     const counts: AgentCounts = {
-      vehicle: n.vehicles ?? 40,
-      bike: n.bikes ?? 15,
-      pedestrian: n.pedestrians ?? 30,
-      tram: n.trams ?? 2,
+      vehicle: numbers.vehicles ?? 40,
+      bike: numbers.bikes ?? 15,
+      pedestrian: numbers.pedestrians ?? 30,
+      tram: numbers.trams ?? 2,
     };
-    const sim = createSimulation({ graph, db, seed: n.seed ?? 42, dt: TICK_S, counts });
+    const sim = createSimulation({ graph, db, seed: numbers.seed ?? 42, dt: TICK_S, counts });
     io.stdout(
       `graph ${graph.source}: ${graph.nodes.length} nodes, ${graph.edges.length} edges, ${db.intersectionCount()} intersections\n`,
     );
 
     if (options.headless) {
-      for (let i = 0; i < n.ticks!; i++) sim.step();
-      const s = sim.summary();
-      io.stdout(`agents ${formatCounts(s.agents)}\n`);
-      io.stdout(`ticks ${s.tick} (${s.simTimeS.toFixed(1)} s simulated), frames ${s.frames}\n`);
-      io.stdout(`trips completed ${formatCounts(s.trips)}\n`);
+      for (let tickIndex = 0; tickIndex < numbers.ticks!; tickIndex++) sim.step();
+      const summary = sim.summary();
+      io.stdout(`agents ${formatCounts(summary.agents)}\n`);
+      io.stdout(
+        `ticks ${summary.tick} (${summary.simTimeS.toFixed(1)} s simulated), frames ${summary.frames}\n`,
+      );
+      io.stdout(`trips completed ${formatCounts(summary.trips)}\n`);
       io.stdout(`state hash ${sim.stateHash()}\n`);
       db.close();
       db = undefined;
@@ -88,7 +88,7 @@ export async function run(argv: string[], io: CliIo): Promise<RunResult> {
       db,
       sim,
       host: options.host,
-      port: n.port ?? 8080,
+      port: numbers.port ?? 8080,
       tickMs: TICK_MS,
       keepTicks: KEEP_TICKS,
     });
@@ -102,7 +102,6 @@ export async function run(argv: string[], io: CliIo): Promise<RunResult> {
   }
 }
 
-// Returns the options, or an error message ('' for plain usage).
 function parseArgs(argv: string[]): Options | string {
   const [command, ...rest] = argv;
   if (command !== 'demo') return '';
@@ -111,15 +110,17 @@ function parseArgs(argv: string[]): Options | string {
     staticDir: null,
     host: '127.0.0.1',
     headless: false,
-    numbers: Object.fromEntries(NUMBER_OPTIONS.map((k) => [k, undefined])) as Options['numbers'],
+    numbers: Object.fromEntries(
+      NUMBER_OPTIONS.map((option) => [option, undefined]),
+    ) as Options['numbers'],
   };
-  for (let i = 0; i < rest.length; i++) {
-    const flag = rest[i]!;
+  for (let index = 0; index < rest.length; index++) {
+    const flag = rest[index]!;
     if (flag === '--headless') {
       options.headless = true;
       continue;
     }
-    const value = rest[++i];
+    const value = rest[++index];
     if (!flag.startsWith('--') || value === undefined) return '';
     const name = flag.slice(2);
     if (name === 'graph') options.graph = value;
@@ -135,27 +136,29 @@ function parseArgs(argv: string[]): Options | string {
   return options;
 }
 
-function formatCounts(c: AgentCounts): string {
-  return `vehicle ${c.vehicle}, bike ${c.bike}, pedestrian ${c.pedestrian}, tram ${c.tram}`;
+function formatCounts(counts: AgentCounts): string {
+  return `vehicle ${counts.vehicle}, bike ${counts.bike}, pedestrian ${counts.pedestrian}, tram ${counts.tram}`;
 }
 
-/* v8 ignore start -- program entry, covered by the "runs as a program" test in a child process */
-function isMainEntry(): boolean {
-  const entry = process.argv[1];
-  if (!entry) return false;
+export function isMainEntry(entryPath = process.argv[1], moduleUrl = import.meta.url): boolean {
+  if (!entryPath) return false;
   try {
-    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(entry);
+    return realpathSync(fileURLToPath(moduleUrl)) === realpathSync(entryPath);
   } catch {
     return false;
   }
 }
 
-if (isMainEntry()) {
-  const io: CliIo = {
-    stdout: (t) => process.stdout.write(t),
-    stderr: (t) => process.stderr.write(t),
-  };
-  const result = await run(process.argv.slice(2), io);
+export async function runCliIfDirect(
+  entryPath = process.argv[1],
+  argv = process.argv.slice(2),
+  io: CliIo = {
+    stdout: (text) => process.stdout.write(text),
+    stderr: (text) => process.stderr.write(text),
+  },
+): Promise<RunResult | null> {
+  if (!isMainEntry(entryPath)) return null;
+  const result = await run(argv, io);
   process.exitCode = result.code;
   if (result.server !== undefined) {
     const server = result.server;
@@ -163,5 +166,7 @@ if (isMainEntry()) {
     process.once('SIGINT', stop);
     process.once('SIGTERM', stop);
   }
+  return result;
 }
-/* v8 ignore stop */
+
+await runCliIfDirect();

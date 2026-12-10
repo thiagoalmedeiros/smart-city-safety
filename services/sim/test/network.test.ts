@@ -3,10 +3,6 @@ import { buildNetwork } from '../src/network.ts';
 import { shortestRoute } from '../src/route.ts';
 import { graphOf, road } from './helpers.ts';
 
-//  A(0,0) --r1 two-way-- B(100,0) --r2 one-way east, eastbound bike lane-- C(200,0)
-//  r3 is drawn C->A with oneway=-1, so traffic may only go A->C (200 m)
-//  A --k1 cycleway-- D(0,100)    D --s1 sidewalk-- E(100,100)   E --x1 crosswalk-- B
-//  F(0,-100) --t1 rail-- A
 const POINTS: Record<string, [number, number]> = {
   A: [0, 0],
   B: [100, 0],
@@ -29,7 +25,7 @@ const GRAPH = graphOf(POINTS, [
 function arcs(mode: Parameters<typeof buildNetwork>[1]): string[] {
   const net = buildNetwork(GRAPH, mode);
   return [...net.arcs.entries()]
-    .flatMap(([from, list]) => list.map((a) => `${from}>${a.to}:${a.edgeId}`))
+    .flatMap(([from, list]) => list.map((arc) => `${from}>${arc.to}:${arc.edgeId}`))
     .sort();
 }
 
@@ -60,11 +56,9 @@ describe('shortestRoute', () => {
     const net = buildNetwork(GRAPH, 'vehicle');
     const route = shortestRoute(net, 'B', 'C')!;
     expect(route.nodes).toEqual(['B', 'C']);
-    expect(route.arcs.map((a) => a.edgeId)).toEqual(['r2']);
+    expect(route.arcs.map((arc) => arc.edgeId)).toEqual(['r2']);
     expect(route.lengthM).toBeCloseTo(100);
-    // Every road out of C is one-way towards C, so there is no route back to A.
     expect(shortestRoute(net, 'C', 'A')).toBeNull();
-    // A to C is 200 m both by r3 and by r1 + r2.
     expect(shortestRoute(net, 'A', 'C')!.lengthM).toBeCloseTo(200);
   });
 
@@ -72,7 +66,7 @@ describe('shortestRoute', () => {
     const net = buildNetwork(GRAPH, 'pedestrian');
     const route = shortestRoute(net, 'B', 'D')!;
     expect(route.nodes).toEqual(['B', 'E', 'D']);
-    expect(route.arcs.map((a) => [a.edgeId, a.forward])).toEqual([
+    expect(route.arcs.map((arc) => [arc.edgeId, arc.forward])).toEqual([
       ['x1', false],
       ['s1', false],
     ]);
@@ -94,6 +88,6 @@ describe('shortestRoute', () => {
       ['long2', 'road', 'S', 'Q'],
     ]);
     const route = shortestRoute(buildNetwork(graph, 'vehicle'), 'P', 'Q')!;
-    expect(route.arcs.map((a) => a.edgeId)).toEqual(['short1', 'short2']);
+    expect(route.arcs.map((arc) => arc.edgeId)).toEqual(['short1', 'short2']);
   });
 });

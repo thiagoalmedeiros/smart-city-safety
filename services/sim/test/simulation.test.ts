@@ -17,14 +17,13 @@ function run(graph: UrbanGraph, counts: Partial<AgentCounts>, seed = 1, dt = 1) 
   return { sim, db };
 }
 
-// One straight 100 m street with a sidewalk beside it.
 const STREET = graphOf({ A: [0, 0], B: [100, 0], C: [0, 10], D: [100, 10] }, [
   ['r', 'road', 'A', 'B'],
   ['s', 'sidewalk', 'C', 'D'],
 ]);
 
-function distanceFromStart(x: number): number {
-  return Math.min(Math.abs(x - 0), Math.abs(x - 100));
+function distanceFromStart(eastMeters: number): number {
+  return Math.min(Math.abs(eastMeters - 0), Math.abs(eastMeters - 100));
 }
 
 describe('simulation', () => {
@@ -48,8 +47,8 @@ describe('simulation', () => {
       [50, 50],
     ];
     bent.edges[0]!.lengthM = 100;
-    const { sim } = run(bent, { bike: 1 }, 3, 3); // 5 m/s × 3 s = 15 m
-    for (let i = 0; i < 5; i++) sim.step(); // 75 m
+    const { sim } = run(bent, { bike: 1 }, 3, 3);
+    for (let stepIndex = 0; stepIndex < 5; stepIndex++) sim.step();
     const bike = sim.agents()[0]!;
     const forward = bike.x === 50 && Math.abs(bike.y - 25) < 1e-9;
     const backward = Math.abs(bike.x - 25) < 1e-9 && bike.y === 0;
@@ -58,9 +57,9 @@ describe('simulation', () => {
 
   it('REQ-SIM-005 counts a trip on arrival and starts a new one', () => {
     const { sim } = run(STREET, { vehicle: 1 }, 5, 1);
-    for (let i = 0; i < 9; i++) sim.step(); // 99 m
+    for (let stepIndex = 0; stepIndex < 9; stepIndex++) sim.step();
     expect(sim.summary().trips.vehicle).toBe(0);
-    sim.step(); // 110 m: arrived after 100 m
+    sim.step();
     expect(sim.summary().trips.vehicle).toBe(1);
     expect(sim.agents()[0]!.edgeId).toBe('r');
   });
@@ -68,11 +67,11 @@ describe('simulation', () => {
   it('REQ-SIM-005 restarts from a random point at a dead end instead of driving against a one-way street', () => {
     const oneWay = graphOf({ A: [0, 0], B: [100, 0] }, [['r', 'road', 'A', 'B', road(1)]]);
     const { sim } = run(oneWay, { vehicle: 1 }, 11, 1);
-    for (let i = 0; i < 10; i++) sim.step(); // arrives at B, the dead end
+    for (let stepIndex = 0; stepIndex < 10; stepIndex++) sim.step();
     expect(sim.summary().trips.vehicle).toBe(1);
     sim.step();
     const vehicle = sim.agents()[0]!;
-    expect(vehicle.x).toBeCloseTo(11, 6); // driving east from A again, not west from B
+    expect(vehicle.x).toBeCloseTo(11, 6);
   });
 
   it('REQ-SIM-005 spawns no agents for a mode with no network', () => {
@@ -83,20 +82,20 @@ describe('simulation', () => {
   it('REQ-SIM-005 spawns all agents and routes within connected components on disconnected networks', () => {
     const points: Record<string, [number, number]> = {};
     const edges: [string, 'road', string, string][] = [];
-    for (let i = 0; i < 40; i++) {
-      const a = `n${i}a`;
-      const b = `n${i}b`;
-      points[a] = [i * 200, 0];
-      points[b] = [i * 200 + 100, 0];
-      edges.push([`e${i}`, 'road', a, b]);
+    for (let componentIndex = 0; componentIndex < 40; componentIndex++) {
+      const startNode = `n${componentIndex}a`;
+      const endNode = `n${componentIndex}b`;
+      points[startNode] = [componentIndex * 200, 0];
+      points[endNode] = [componentIndex * 200 + 100, 0];
+      edges.push([`e${componentIndex}`, 'road', startNode, endNode]);
     }
     const disconnected = graphOf(points, edges);
     const { sim, db } = run(disconnected, { vehicle: 30 }, 17, 10);
     expect(sim.summary().agents.vehicle).toBe(30);
-    const initialEdges = sim.agents().map((a) => a.edgeId);
-    for (let t = 0; t < 20; t++) sim.step();
+    const initialEdges = sim.agents().map((agent) => agent.edgeId);
+    for (let tickIndex = 0; tickIndex < 20; tickIndex++) sim.step();
     expect(sim.summary().trips.vehicle).toBe(600);
-    expect(sim.agents().map((a) => a.edgeId)).toEqual(initialEdges);
+    expect(sim.agents().map((agent) => agent.edgeId)).toEqual(initialEdges);
     db.close();
   });
 
@@ -104,7 +103,7 @@ describe('simulation', () => {
     const counts = { vehicle: 20, bike: 8, pedestrian: 15, tram: 2 };
     const hashAfter = (seed: number) => {
       const { sim, db } = run(CORRIDOR, counts, seed, 0.5);
-      for (let i = 0; i < 200; i++) sim.step();
+      for (let stepIndex = 0; stepIndex < 200; stepIndex++) sim.step();
       const hash = sim.stateHash();
       db.close();
       return hash;
@@ -117,10 +116,10 @@ describe('simulation', () => {
 
   it('REQ-SIM-007 writes one frame per agent per tick', () => {
     const { sim, db } = run(CORRIDOR, { vehicle: 4, pedestrian: 3, tram: 1 }, 9, 1);
-    for (let i = 0; i < 3; i++) sim.step();
+    for (let stepIndex = 0; stepIndex < 3; stepIndex++) sim.step();
     const frames = db.frames(1, 3);
     expect(frames).toHaveLength(3 * 8);
-    expect(frames.filter((f) => f.tick === 2)).toHaveLength(8);
+    expect(frames.filter((frame) => frame.tick === 2)).toHaveLength(8);
     const agent = sim.agents()[0]!;
     expect(db.frames(3, 3)[0]).toMatchObject({
       agentId: agent.id,

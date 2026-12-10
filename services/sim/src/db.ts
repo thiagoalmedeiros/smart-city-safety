@@ -1,4 +1,3 @@
-// In-memory SQLite store for the graph, agents and recorded frames. Nothing touches the disk.
 import { DatabaseSync } from 'node:sqlite';
 import type { Layer, UrbanGraph } from './graph.ts';
 import type { Mode } from './modes.ts';
@@ -52,11 +51,15 @@ export class SimDatabase {
   }
 
   insertGraph(graph: UrbanGraph): void {
-    const node = this.db.prepare('INSERT INTO nodes VALUES (?, ?, ?, ?)');
-    const edge = this.db.prepare('INSERT INTO edges VALUES (?, ?, ?, ?, ?)');
+    const insertNode = this.db.prepare('INSERT INTO nodes VALUES (?, ?, ?, ?)');
+    const insertEdge = this.db.prepare('INSERT INTO edges VALUES (?, ?, ?, ?, ?)');
     this.transaction(() => {
-      for (const n of graph.nodes) node.run(n.id, n.x, n.y, n.intersection ? 1 : 0);
-      for (const e of graph.edges) edge.run(e.id, e.layer, e.from, e.to, e.lengthM);
+      for (const node of graph.nodes) {
+        insertNode.run(node.id, node.x, node.y, node.intersection ? 1 : 0);
+      }
+      for (const edge of graph.edges) {
+        insertEdge.run(edge.id, edge.layer, edge.from, edge.to, edge.lengthM);
+      }
     });
   }
 
@@ -67,7 +70,9 @@ export class SimDatabase {
   insertFrames(frames: Frame[]): void {
     const insert = this.db.prepare('INSERT INTO frames VALUES (?, ?, ?, ?, ?, ?)');
     this.transaction(() => {
-      for (const f of frames) insert.run(f.tick, f.agentId, f.mode, f.x, f.y, f.edgeId);
+      for (const frame of frames) {
+        insert.run(frame.tick, frame.agentId, frame.mode, frame.x, frame.y, frame.edgeId);
+      }
     });
   }
 
@@ -86,11 +91,11 @@ export class SimDatabase {
 
   edgeIdsByLayer(layer: Layer): string[] {
     const rows = this.db.prepare('SELECT id FROM edges WHERE layer = ? ORDER BY rowid').all(layer);
-    return rows.map((r) => (r as { id: string }).id);
+    return rows.map((row) => (row as { id: string }).id);
   }
 
   intersectionCount(): number {
-    return this.scalar('SELECT count(*) AS n FROM nodes WHERE intersection = 1');
+    return this.scalar('SELECT count(*) AS count FROM nodes WHERE intersection = 1');
   }
 
   frames(fromTick: number, toTick: number): Frame[] {
@@ -100,15 +105,15 @@ export class SimDatabase {
          WHERE tick BETWEEN ? AND ? ORDER BY tick, agent_id`,
       )
       .all(fromTick, toTick);
-    return rows.map((r) => ({ ...(r as unknown as Frame) }));
+    return rows.map((row) => ({ ...(row as unknown as Frame) }));
   }
 
   counts(): Counts {
     return {
-      nodes: this.scalar('SELECT count(*) AS n FROM nodes'),
-      edges: this.scalar('SELECT count(*) AS n FROM edges'),
-      agents: this.scalar('SELECT count(*) AS n FROM agents'),
-      frames: this.scalar('SELECT count(*) AS n FROM frames'),
+      nodes: this.scalar('SELECT count(*) AS count FROM nodes'),
+      edges: this.scalar('SELECT count(*) AS count FROM edges'),
+      agents: this.scalar('SELECT count(*) AS count FROM agents'),
+      frames: this.scalar('SELECT count(*) AS count FROM frames'),
     };
   }
 
@@ -117,7 +122,7 @@ export class SimDatabase {
   }
 
   private scalar(sql: string): number {
-    return (this.db.prepare(sql).get() as { n: number }).n;
+    return (this.db.prepare(sql).get() as { count: number }).count;
   }
 
   private transaction(work: () => void): void {

@@ -1,4 +1,3 @@
-// Builds small urban graphs for tests. Coordinates are metres.
 import type { GraphEdge, Layer, RoadInfo, UrbanGraph } from '../src/graph.ts';
 
 export function road(oneway: -1 | 0 | 1 = 0, bike: Partial<RoadInfo['bikeLane']> = {}): RoadInfo {
@@ -16,12 +15,12 @@ export function graphOf(
   points: Record<string, [number, number]>,
   edges: [id: string, layer: Layer, from: string, to: string, road?: RoadInfo][],
 ): UrbanGraph {
-  const nodes = Object.entries(points).map(([id, [x, y]]) => ({
+  const nodes = Object.entries(points).map(([id, [eastMeters, northMeters]]) => ({
     id,
     lat: 0,
     lon: 0,
-    x,
-    y,
+    x: eastMeters,
+    y: northMeters,
     intersection: false,
     crossing: false,
     levelCrossing: false,
@@ -34,8 +33,8 @@ export function graphOf(
     rail: 0,
   };
   const graphEdges: GraphEdge[] = edges.map(([id, layer, from, to, info]) => {
-    const a = points[from]!;
-    const b = points[to]!;
+    const fromPoint = points[from]!;
+    const toPoint = points[to]!;
     edgesByLayer[layer]++;
     return {
       id,
@@ -44,8 +43,8 @@ export function graphOf(
       from,
       to,
       nodes: [from, to],
-      shape: [a, b],
-      lengthM: Math.hypot(b[0] - a[0], b[1] - a[1]),
+      shape: [fromPoint, toPoint],
+      lengthM: Math.hypot(toPoint[0] - fromPoint[0], toPoint[1] - fromPoint[1]),
       name: null,
       road: layer === 'road' ? (info ?? road()) : null,
     };

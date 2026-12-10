@@ -3,7 +3,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
-    // node:sqlite needs --experimental-sqlite before Node 22.13 and prints an ExperimentalWarning after.
     execArgv: ['--experimental-sqlite', '--disable-warning=ExperimentalWarning'],
     coverage: {
       provider: 'v8',
