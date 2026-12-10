@@ -1,6 +1,3 @@
-# Builds the urban graph (libs/osm-graph) and the console (apps/console), then runs services/sim
-# with both. Each part is built in its own stage, the same way they are kept apart in the repo.
-
 FROM node:22-slim AS graph
 WORKDIR /build/osm-graph
 COPY libs/osm-graph/package.json libs/osm-graph/package-lock.json ./

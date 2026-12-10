@@ -10,6 +10,7 @@ Notes that explain how the repo is built and why.
 ## Requirements
 
 * [T00 foundation](requirements/t00-foundation.md): parts, root Taskfile, demo, Docker, simulation service (REQ-FND, REQ-SIM), traceability (REQ-TRC).
+* [T00 guardrails](requirements/t00-guardrails.md): zero comments, readable naming, isolation, and LEGO packaging across parts (REQ-GRD-001 to 004).
 * [T00 console](requirements/t00-console.md): the Smart City Safety operations console (REQ-CON).
 * [T01 OSM XML parser and urban graph](requirements/t01-osm-graph.md): REQ-OSM-001 to 016.
 
