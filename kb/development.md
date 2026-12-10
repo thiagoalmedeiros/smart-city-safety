@@ -47,6 +47,8 @@ Code that no requirement asks for is either removed or given a requirement and a
 ## Adding a part
 
 1. Create `libs/<name>`, `services/<name>`, `apps/<name>` or `tools/<name>` with its own `package.json`, lock file, TypeScript, test and Prettier config, `.gitignore` and `Taskfile.yml`, keeping the same task names as its siblings.
-2. Add it to the root Taskfile's `includes` and to the root `check`, `test` and `clean` tasks.
-3. Add its folder to the `TESTS` list in `tools/req-trace/Taskfile.yml`. Test files are named `*.test.ts` everywhere, the console included.
-4. If it talks to another part, describe the contract in `kb/contracts/` first.
+2. For Node packages (`libs/*`, `services/*`, `tools/*`), expose a public ESM library API from `src/index.ts` and configure `package.json` with `"main": "./dist/index.js"`, `"types": "./dist/index.d.ts"`, `"exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }`, and `"files": ["dist"]` (plus `"bin"` if it ships a CLI). `libs/*` packages must keep zero third-party runtime dependencies.
+3. When a service or tool composes an `@scs/*` library, declare it in `package.json` (`"@scs/<name>": "file:../../libs/<name>"`), regenerate `package-lock.json`, and ensure the root `Taskfile.yml` (and container builds) build the library before its consumer.
+4. Add it to the root Taskfile's `includes` and to the root `check`, `test` and `clean` tasks.
+5. Add its folder to the `TESTS` list in `tools/req-trace/Taskfile.yml`. Test files are named `*.test.ts` everywhere, the console included.
+6. If it talks to another part over HTTP or files (`apps/*` ↔ `services/*`), describe the versioned contract in `kb/contracts/` first.

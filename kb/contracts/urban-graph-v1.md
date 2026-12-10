@@ -1,6 +1,6 @@
 # Contract: urban-graph/1
 
-The JSON that `libs/osm-graph` writes and `services/sim` reads. It is the only thing the two parts share: neither imports the other's code. Change the version (`urban-graph/2`) for any breaking change.
+The JSON that `libs/osm-graph` writes and `services/sim` and `apps/console` read (`services/sim` validates it via `@scs/osm-graph`). Change the version (`urban-graph/2`) for any breaking change.
 
 ```jsonc
 {
@@ -20,7 +20,7 @@ The JSON that `libs/osm-graph` writes and `services/sim` reads. It is the only t
   ],
   "edges": [
     {
-      "id": "w12:0",                     // way id + position of the piece in the way
+      "id": "w12:0",                     // w<wayId>:<idx> (single-layer) or w<wayId>:<layer>:<idx> (multi-layer)
       "wayId": "12",
       "layer": "road",                   // road | bike | crosswalk | sidewalk | rail
       "from": "101", "to": "102",        // first and last node id
@@ -47,3 +47,5 @@ The JSON that `libs/osm-graph` writes and `services/sim` reads. It is the only t
 ```
 
 "Forward" means the direction of the OSM way's node order.
+
+Edge IDs are unique across the entire graph: when a way classifies into one layer, each piece uses `w<wayId>:<idx>`; when a way classifies into multiple layers (for example `road` and `rail` on a street-running tram), each piece uses `w<wayId>:<layer>:<idx>`.

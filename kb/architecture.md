@@ -1,6 +1,6 @@
 # Architecture
 
-Smart City Safety is one unified smart-city platform: a shared city model, shared stores and one operations console, with every LiDAR, safety, mobility, assistive and hazard module plugged into them. See [the roadmap](roadmap.md) for how the modules fit together and which milestone brings each one; this page describes the code that exists today.
+Smart City Safety is built around a **LiDAR & Video Perception-to-Signal Engine**: a shared city model, shared spatial and telemetry stores, and one operations console uniting LiDAR core, classical CPU video processing, cross-sensor Kalman fusion, near-miss analytics, fail-safe signal control, deterministic replay, and verification. See [the roadmap](roadmap.md) for how the modules fit together and which milestone brings each one; this page describes the code that exists today.
 
 ## Layout
 
@@ -23,14 +23,17 @@ smart-city-safety/
     sim/Dockerfile        multi-stage: build the graph, the console and the sim, then run the demo
 ```
 
-* `apps/` holds user interfaces, `libs/` holds libraries (code other things are built on), `services/` holds things that run, `tools/` holds developer tooling, `infra/` holds how things are deployed. Later tasks add parts in the same places (for example `libs/pointcloud`, `services/tsdb`).
+* `apps/` holds user interfaces, `libs/` holds standalone reusable `@scs/*` LEGO libraries (code other things are built on), `services/` holds things that run, `tools/` holds developer tooling, `infra/` holds how things are deployed. Later milestones add parts in the same places (for example `libs/octree`, `services/telemetry-wal`).
 
 ## Rules for parts
 
-1. **Isolated.** A part has its own `package.json`, lock file, `node_modules`, `tsconfig.json`, Vitest config, Prettier config and `Taskfile.yml`. It never imports code from another part. `task clean && task check` inside its folder must pass with nothing else installed.
-2. **Connected by contracts, not code.** Parts exchange files or HTTP messages with a versioned format described in `kb/contracts/`: [urban-graph/1](contracts/urban-graph-v1.md) (written by `osm-graph`, read by `sim` and `console`) and the [sim API v1](contracts/sim-api-v1.md) (served by `sim`, read by `console`). Each side has its own types and its own validation.
+1. **LEGO-module packages.** Every part has its own `package.json`, lock file, `node_modules`, `tsconfig.json`, Vitest config, Prettier config and `Taskfile.yml`.
+   * `libs/*` are standalone, zero-third-party-runtime-dependency ESM packages exposing a typed public API from `src/index.ts` via `"exports"`, `"main"`, `"types"`, and `"files": ["dist"]` (with optional thin `"bin"` CLIs).
+   * Composing services and tools (`services/*`, `tools/*`) declare `@scs/*` dependencies explicitly in `package.json` (`file:../../libs/<name>`) rather than reaching across sibling folders, and also expose ESM library exports (`src/index.ts`, `"exports"`, `"main"`, `"types"`, `"files": ["dist"]`).
+   * `task clean && task check` inside a part's folder passes once any declared `@scs/*` dependencies are built.
+2. **Shared library types and versioned contracts.** Services reuse canonical types and validators from `@scs/*` libraries (`services/sim` imports `UrbanGraph` types and `validateUrbanGraph()` from `@scs/osm-graph`). Across process boundaries and between `apps/*` and `services/*`, parts communicate over versioned file and HTTP contracts in `kb/contracts/`: [urban-graph/1](contracts/urban-graph-v1.md) (written by `osm-graph`, read by `sim` and `console`) and the [sim API v1](contracts/sim-api-v1.md) (served by `sim`, read by `console`).
 3. **Same task names everywhere.** Every part's Taskfile has `install`, `build`, `test`, `format`, `check` and `clean`, plus its own extras (`graph`, `fixture`, `demo`, `trace`). `check` = type-check + format check + tests with coverage thresholds + build.
-4. **Root only delegates.** The root Taskfile `includes` each part with `dir:` set to the part's folder, and its own tasks (`demo`, `check`, `test`, `sample`, `clean`) only call included tasks, passing paths through variables.
+4. **Root only delegates.** The root Taskfile `includes` each part with `dir:` set to the part's folder, and its own tasks (`demo`, `check`, `test`, `sample`, `clean`) only call included tasks, passing paths through variables and building `@scs/*` library dependencies before their consumers.
 
 ## Data flow
 
@@ -60,7 +63,7 @@ Angular 22, standalone components, signals, zoneless. Code under `src/app` is sp
 | `services/` | Data access (`SimApiService`, `PlatformCatalogService`) | Polls the sim API into signals; holds the module catalogue |
 | `models/` | Types | No logic |
 
-`app.ts` is the shell (sidebar, top bar, router outlet). Every page, container and component has its own `.html` and `.css` file. Pages today: **Live map** (the demo district, Corridor Avenue, live), **Network** (layers and nodes of the urban graph) and **Platform** (every module of the unified system with its status and milestones, from `PlatformCatalogService`, which mirrors the roadmap).
+`app.ts` is the shell (sidebar, top bar, router outlet). Every page, container and component has its own `.html` and `.css` file. Pages today: **Live map** (the demo district, Corridor Avenue, live), **Network** (layers and nodes of the urban graph) and **Platform** (all 16 modules across the 9 layers of the LiDAR & Video Perception-to-Signal Engine—City model, Storage, LiDAR core, Video core, Fusion, Analytics, Control, Operations, Verification—with status and milestones `T00–T01` and `M1–M18` from `PlatformCatalogService`, which mirrors the roadmap).
 
 **Visual identity:** light, calm surfaces around a dark "night street" map. Deep navy ink (`--scs-ink-strong`), cobalt for interaction (`--scs-accent`), amber signal accents used sparingly (`--scs-signal`), a dashed amber lane marking as the signature motif (hero banner, sidebar brand rule), and a small signal-head mark next to the product name. Frosted sidebar and top bar, 20–28 px card radii, pill controls, soft shadows. All values are `--scs-*` tokens in `src/styles.css`; `test/identity.test.ts` rejects colour literals in component stylesheets. The canvas reads the same tokens for the map colours.
 
@@ -76,4 +79,4 @@ Angular 22, standalone components, signals, zoneless. Code under `src/app` is sp
 * Console: Angular CLI 22 with its Vitest runner (jsdom) for unit tests, plus plain Vitest for the structure checks.
 * TypeScript 6, strict, `erasableSyntaxOnly` (Node parts) (so Node can also run the sources directly with type stripping), Vitest 5 with V8 coverage thresholds (95% lines, functions and statements, 90% branches), Prettier 3.
 * Node 22. `node:sqlite` needs `--experimental-sqlite` before Node 22.13; the Taskfiles pass it.
-* No runtime dependencies in any part.
+* Zero third-party runtime dependencies in `libs/*` (and none in `services/*` or `tools/*` beyond internal `@scs/*` LEGO packages wired via `package.json`).
