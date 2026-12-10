@@ -1,0 +1,43 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--scs-radius-pill);
+  background: var(--scs-surface);
+  border: 1px solid var(--scs-line);
+  font-size: 13px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.mode-vehicle {
+  background: var(--scs-mode-vehicle);
+}
+.mode-bike {
+  background: var(--scs-mode-bike);
+}
+.mode-pedestrian {
+  background: var(--scs-mode-pedestrian);
+}
+.mode-tram {
+  background: var(--scs-mode-tram);
+}
+
+.legend-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--scs-ink-strong);
+}

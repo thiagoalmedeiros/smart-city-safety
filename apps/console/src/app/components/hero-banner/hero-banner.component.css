@@ -1,0 +1,42 @@
+/* Night-street hero: a deep blue gradient with an amber lane marking along the bottom edge. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 32px 36px;
+  border-radius: var(--scs-radius-lg);
+  color: var(--scs-on-dark);
+  background: var(--scs-hero-gradient);
+  box-shadow: var(--scs-shadow-lg);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 14px;
+  height: 4px;
+  border-radius: var(--scs-radius-pill);
+  background: var(--scs-lane-marking);
+  opacity: 0.85;
+}
+
+.hero-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--scs-signal);
+}
+
+.hero-heading {
+  margin: 6px 0 6px;
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: -0.03em;
+}
+
+.hero-text {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--scs-on-dark-muted);
+}

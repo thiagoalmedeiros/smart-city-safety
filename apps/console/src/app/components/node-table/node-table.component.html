@@ -1,0 +1,22 @@
+<div class="table-wrap">
+  <table class="node-table">
+    <thead>
+      <tr>
+        <th scope="col">Node</th>
+        <th scope="col">Position (east, north)</th>
+        <th scope="col">Kind</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <td class="mono">{{ row.id }}</td>
+          <td>{{ row.position }}</td>
+          <td>
+            <span class="badge" [class]="'badge badge-' + row.tone">{{ row.kind }}</span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,29 @@
+{
+  "name": "@scs/sim",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Simulation service: loads an urban graph into an in-memory SQLite database, moves vehicles, bikes, pedestrians and trams, and serves a live canvas demo.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "sim": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

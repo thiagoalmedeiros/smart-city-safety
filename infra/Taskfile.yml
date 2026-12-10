@@ -1,0 +1,43 @@
+version: '3'
+
+# infra/: run the simulation in Docker. Optional: `task demo` at the root needs no Docker.
+
+vars:
+  COMPOSE: docker compose -f docker-compose.yml
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  up:
+    desc: Build and start the simulation container (http://localhost:8080)
+    cmds:
+      - '{{.COMPOSE}} up --build -d'
+      - '{{.COMPOSE}} ps'
+
+  down:
+    desc: Stop and remove the simulation container
+    cmds:
+      - '{{.COMPOSE}} down --remove-orphans'
+
+  logs:
+    desc: Follow the simulation logs
+    cmds:
+      - '{{.COMPOSE}} logs -f'
+
+  check:
+    desc: Validate the compose file (skipped with a note when Docker is not installed)
+    cmds:
+      - |
+        if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+          {{.COMPOSE}} config --quiet && echo "docker-compose.yml is valid"
+        else
+          echo "docker not found: skipping compose validation"
+        fi
+
+  clean:
+    desc: Nothing to delete here (containers are removed by `task infra:down`)
+    cmds:
+      - 'true'

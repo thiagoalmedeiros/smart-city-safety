@@ -1,0 +1,83 @@
+version: '3'
+
+# services/sim: simulation service with an in-memory SQLite database and a live canvas demo.
+# Runs on its own: `task check` and `task demo` here need nothing outside this folder
+# (the demo uses the bundled fixtures/corridor.graph.json unless GRAPH=... is given, and serves
+# only the API unless STATIC=<folder with a built console> is given).
+
+vars:
+  GRAPH: '{{.GRAPH | default "fixtures/corridor.graph.json"}}'
+  HOST: '{{.HOST | default "127.0.0.1"}}'
+  PORT: '{{.PORT | default "8080"}}'
+  NODE: node --experimental-sqlite --disable-warning=ExperimentalWarning
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  install:
+    desc: Install this part's dependencies from its lock file
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  build:
+    desc: Compile src/ to dist/
+    deps: [install]
+    sources:
+      - src/**/*.ts
+      - tsconfig*.json
+    generates:
+      - dist/**/*.js
+    cmds:
+      - npm run build
+
+  test:
+    desc: Run the unit tests (pass -- -t REQ-SIM-005 to run one requirement)
+    deps: [install]
+    cmds:
+      - npm test -- {{.CLI_ARGS}}
+
+  typecheck:
+    desc: Type-check sources and tests
+    deps: [install]
+    cmds:
+      - npm run typecheck
+
+  format:
+    desc: Format the code with Prettier
+    deps: [install]
+    cmds:
+      - npm run format
+
+  check:
+    desc: Type-check, format check, tests with coverage thresholds, build
+    deps: [install]
+    cmds:
+      - npm run typecheck
+      - npm run format:check
+      - npm run coverage
+      - task: build
+
+  demo:
+    desc: Run the simulation at http://localhost:8080 (GRAPH=, STATIC=, PORT=, HOST= to change; extra flags after --)
+    deps: [build]
+    cmds:
+      - '{{.NODE}} dist/cli.js demo --graph "{{.GRAPH}}" {{if .STATIC}}--static "{{.STATIC}}"{{end}} --host {{.HOST}} --port {{.PORT}} {{.CLI_ARGS}}'
+
+  demo:headless:
+    desc: Run 600 ticks (one simulated minute) without a server and print the totals
+    deps: [build]
+    cmds:
+      - '{{.NODE}} dist/cli.js demo --graph "{{.GRAPH}}" --headless --ticks 600 {{.CLI_ARGS}}'
+
+  clean:
+    desc: Delete node_modules, build output and caches
+    cmds:
+      - rm -rf node_modules dist coverage .task

@@ -1,0 +1,80 @@
+version: '3'
+
+# libs/osm-graph: T01 OSM XML parser and urban graph.
+# Runs on its own: `task check` here needs nothing outside this folder.
+
+vars:
+  FIXTURE: fixtures/corridor.osm
+  OUT: '{{.OUT | default "out/corridor.graph.json"}}'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  install:
+    desc: Install this part's dependencies from its lock file
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  build:
+    desc: Compile src/ to dist/
+    deps: [install]
+    sources:
+      - src/**/*.ts
+      - tsconfig*.json
+    generates:
+      - dist/**/*.js
+    cmds:
+      - npm run build
+
+  test:
+    desc: Run the unit tests (pass -- -t REQ-OSM-007 to run one requirement)
+    deps: [install]
+    cmds:
+      - npm test -- {{.CLI_ARGS}}
+
+  typecheck:
+    desc: Type-check sources, tests and scripts
+    deps: [install]
+    cmds:
+      - npm run typecheck
+
+  format:
+    desc: Format the code with Prettier
+    deps: [install]
+    cmds:
+      - npm run format
+
+  check:
+    desc: Type-check, format check, tests with coverage thresholds, build
+    deps: [install]
+    cmds:
+      - npm run typecheck
+      - npm run format:check
+      - npm run coverage
+      - task: build
+
+  fixture:
+    desc: Regenerate the synthetic corridor fixture (fixtures/corridor.osm)
+    deps: [install]
+    cmds:
+      - npm run fixture
+
+  graph:
+    desc: Build the urban graph from the corridor fixture (OUT=path to change the output file)
+    deps: [build]
+    cmds:
+      - mkdir -p "$(dirname '{{.OUT}}')"
+      - node dist/cli.js build {{.FIXTURE}} --out '{{.OUT}}'
+
+  clean:
+    desc: Delete node_modules, build output, generated graphs and caches
+    cmds:
+      - rm -rf node_modules dist out coverage .task

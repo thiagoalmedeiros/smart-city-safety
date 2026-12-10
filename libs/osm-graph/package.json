@@ -1,0 +1,30 @@
+{
+  "name": "@scs/osm-graph",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Zero-dependency OSM XML parser that builds the urban graph (roads, lanes, bike lanes, sidewalks, crosswalks, rail, intersections).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "osm-graph": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "fixture": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/make-fixture.ts fixtures/corridor.osm"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

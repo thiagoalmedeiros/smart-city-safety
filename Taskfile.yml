@@ -1,0 +1,71 @@
+version: '3'
+
+# Root Taskfile: delegates only. Every part has its own Taskfile and runs on its own;
+# see kb/architecture.md. Run `task` to list everything, including the included parts.
+
+includes:
+  osm-graph:
+    taskfile: ./libs/osm-graph/Taskfile.yml
+    dir: ./libs/osm-graph
+  sim:
+    taskfile: ./services/sim/Taskfile.yml
+    dir: ./services/sim
+  console:
+    taskfile: ./apps/console/Taskfile.yml
+    dir: ./apps/console
+  trace:
+    taskfile: ./tools/req-trace/Taskfile.yml
+    dir: ./tools/req-trace
+  infra:
+    taskfile: ./infra/Taskfile.yml
+    dir: ./infra
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  demo:
+    desc: Build the graph and the console, then run the simulation with the console at http://localhost:8080
+    cmds:
+      - task: osm-graph:graph
+      - task: console:build
+      - task: sim:demo
+        vars:
+          GRAPH: '{{.ROOT_DIR}}/libs/osm-graph/out/corridor.graph.json'
+          STATIC: '{{.ROOT_DIR}}/apps/console/dist/console/browser'
+
+  check:
+    desc: Run every part's check, then the requirement traceability check
+    cmds:
+      - task: osm-graph:check
+      - task: sim:check
+      - task: console:check
+      - task: trace:check
+      - task: trace:trace
+      - task: infra:check
+
+  test:
+    desc: Run every part's unit tests
+    cmds:
+      - task: osm-graph:test
+      - task: sim:test
+      - task: console:test
+      - task: trace:test
+
+  sample:
+    desc: Refresh the sim's bundled sample graph from the osm-graph fixture
+    cmds:
+      - task: osm-graph:graph
+        vars:
+          OUT: '{{.ROOT_DIR}}/services/sim/fixtures/corridor.graph.json'
+
+  clean:
+    desc: Clean every part (node_modules, build output, caches)
+    cmds:
+      - task: osm-graph:clean
+      - task: sim:clean
+      - task: console:clean
+      - task: trace:clean
+      - task: infra:clean

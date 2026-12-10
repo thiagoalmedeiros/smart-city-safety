@@ -1,0 +1,16 @@
+@if (api.graph(); as graph) {
+  <div class="grid">
+    <section class="panel">
+      <h3>Layers</h3>
+      <p class="meta">From {{ graph.source }}</p>
+      <scs-layer-table [rows]="layers()" />
+    </section>
+    <section class="panel">
+      <h3>Nodes of interest</h3>
+      <p class="meta">{{ nodes().length }} nodes</p>
+      <scs-node-table [rows]="nodes()" />
+    </section>
+  </div>
+} @else {
+  <section class="panel empty">Waiting for the simulation…</section>
+}

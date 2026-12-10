@@ -1,0 +1,9 @@
+<ul class="legend" aria-label="Agents by mode">
+  @for (item of items(); track item.mode) {
+    <li class="legend-item">
+      <span class="swatch" [class]="'swatch mode-' + item.mode"></span>
+      <span class="legend-label">{{ item.label }} </span>
+      <strong class="legend-count">{{ item.count }}</strong>
+    </li>
+  }
+</ul>

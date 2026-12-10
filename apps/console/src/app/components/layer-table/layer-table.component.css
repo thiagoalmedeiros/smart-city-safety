@@ -1,0 +1,27 @@
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--scs-muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--scs-line);
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--scs-line);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,10 @@
+<section class="hero">
+  @if (eyebrow()) {
+    <span class="hero-eyebrow">{{ eyebrow() }}</span>
+  }
+  <h2 class="hero-heading">{{ heading() }}</h2>
+  @if (text()) {
+    <p class="hero-text">{{ text() }}</p>
+  }
+  <ng-content />
+</section>

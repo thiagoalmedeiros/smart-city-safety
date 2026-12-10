@@ -1,0 +1,51 @@
+.table-wrap {
+  overflow-x: auto;
+  max-height: 420px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--scs-muted);
+  padding: 10px 12px;
+  background: var(--scs-surface);
+  border-bottom: 1px solid var(--scs-line);
+}
+
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--scs-line);
+}
+
+.mono {
+  font-family: var(--scs-font-mono);
+}
+
+.badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: var(--scs-radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-accent {
+  background: var(--scs-accent-soft);
+  color: var(--scs-accent);
+}
+.badge-info {
+  background: var(--scs-info-soft);
+  color: var(--scs-info);
+}
+.badge-warn {
+  background: var(--scs-warn-soft);
+  color: var(--scs-warn);
+}

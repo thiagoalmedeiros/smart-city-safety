@@ -1,0 +1,72 @@
+version: '3'
+
+# apps/console: Corridor Control, the Angular console for the simulation.
+# Runs on its own: `task check` here needs nothing outside this folder.
+# `task dev` serves it with live reload and forwards /api to a sim running on port 8080.
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  install:
+    desc: Install this part's dependencies from its lock file
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  build:
+    desc: Build the production bundle into dist/console/browser
+    deps: [install]
+    sources:
+      - src/**/*
+      - public/**/*
+      - angular.json
+      - tsconfig*.json
+    generates:
+      - dist/console/browser/index.html
+    cmds:
+      - npm run build
+
+  test:
+    desc: Run the unit tests (Angular) and the structure checks
+    deps: [install]
+    cmds:
+      - npm test
+
+  typecheck:
+    desc: Type-check the app and the tests
+    deps: [install]
+    cmds:
+      - npm run typecheck
+
+  format:
+    desc: Format the code with Prettier
+    deps: [install]
+    cmds:
+      - npm run format
+
+  check:
+    desc: Type-check, format check, tests with coverage thresholds, structure checks, build
+    deps: [install]
+    cmds:
+      - npm run typecheck
+      - npm run format:check
+      - npm run coverage
+      - task: build
+
+  dev:
+    desc: Serve with live reload at http://localhost:4200 (start the sim API on 8080 first, e.g. `task sim:demo`)
+    deps: [install]
+    cmds:
+      - npm start
+
+  clean:
+    desc: Delete node_modules, build output and caches
+    cmds:
+      - rm -rf node_modules dist coverage .angular .task

@@ -1,0 +1,4035 @@
+{
+  "schema": "urban-graph/1",
+  "source": "corridor.osm",
+  "origin": {
+    "lat": 53.54,
+    "lon": -113.49000000000001
+  },
+  "bbox": {
+    "minLat": 53.5364068,
+    "minLon": -113.5036048,
+    "maxLat": 53.5435932,
+    "maxLon": -113.4763952
+  },
+  "nodes": [
+    {
+      "id": "1000",
+      "lat": 53.54,
+      "lon": -113.5026525,
+      "x": -836.064,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1001",
+      "lat": 53.54,
+      "lon": -113.500385,
+      "x": -686.23,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1002",
+      "lat": 53.54,
+      "lon": -113.4981175,
+      "x": -536.396,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1003",
+      "lat": 53.54,
+      "lon": -113.4958501,
+      "x": -386.568,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1004",
+      "lat": 53.54,
+      "lon": -113.4935826,
+      "x": -236.734,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1005",
+      "lat": 53.54,
+      "lon": -113.4913151,
+      "x": -86.9,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1006",
+      "lat": 53.54,
+      "lon": -113.4890477,
+      "x": 62.927,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1007",
+      "lat": 53.54,
+      "lon": -113.4867802,
+      "x": 212.761,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1008",
+      "lat": 53.54,
+      "lon": -113.4845127,
+      "x": 362.595,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1009",
+      "lat": 53.54,
+      "lon": -113.4822453,
+      "x": 512.422,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1010",
+      "lat": 53.54,
+      "lon": -113.4799778,
+      "x": 662.256,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1011",
+      "lat": 53.54,
+      "lon": -113.4777103,
+      "x": 812.09,
+      "y": 0,
+      "intersection": false,
+      "crossing": true,
+      "levelCrossing": false
+    },
+    {
+      "id": "1012",
+      "lat": 53.54,
+      "lon": -113.5024711,
+      "x": -824.077,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1013",
+      "lat": 53.54,
+      "lon": -113.5002036,
+      "x": -674.243,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1014",
+      "lat": 53.54,
+      "lon": -113.4979361,
+      "x": -524.409,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1015",
+      "lat": 53.54,
+      "lon": -113.4956687,
+      "x": -374.582,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1016",
+      "lat": 53.54,
+      "lon": -113.4934012,
+      "x": -224.748,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1017",
+      "lat": 53.54,
+      "lon": -113.4911337,
+      "x": -74.914,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1018",
+      "lat": 53.54,
+      "lon": -113.4888663,
+      "x": 74.914,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1019",
+      "lat": 53.54,
+      "lon": -113.4865988,
+      "x": 224.748,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1020",
+      "lat": 53.54,
+      "lon": -113.4843313,
+      "x": 374.582,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1021",
+      "lat": 53.54,
+      "lon": -113.4820639,
+      "x": 524.409,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1022",
+      "lat": 53.54,
+      "lon": -113.4797964,
+      "x": 674.243,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1023",
+      "lat": 53.54,
+      "lon": -113.4775289,
+      "x": 824.077,
+      "y": 0,
+      "intersection": true,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1024",
+      "lat": 53.54,
+      "lon": -113.49,
+      "x": 0,
+      "y": 0,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": true
+    },
+    {
+      "id": "1025",
+      "lat": 53.54,
+      "lon": -113.5036048,
+      "x": -898.991,
+      "y": 0,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1026",
+      "lat": 53.54,
+      "lon": -113.4763952,
+      "x": 898.991,
+      "y": 0,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1027",
+      "lat": 53.5382034,
+      "lon": -113.5024711,
+      "x": -824.077,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1028",
+      "lat": 53.5417966,
+      "lon": -113.5024711,
+      "x": -824.077,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1029",
+      "lat": 53.5382034,
+      "lon": -113.5002036,
+      "x": -674.243,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1030",
+      "lat": 53.5417966,
+      "lon": -113.5002036,
+      "x": -674.243,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1031",
+      "lat": 53.5382034,
+      "lon": -113.4979361,
+      "x": -524.409,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1032",
+      "lat": 53.5417966,
+      "lon": -113.4979361,
+      "x": -524.409,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1033",
+      "lat": 53.5382034,
+      "lon": -113.4956687,
+      "x": -374.582,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1034",
+      "lat": 53.5417966,
+      "lon": -113.4956687,
+      "x": -374.582,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1035",
+      "lat": 53.5382034,
+      "lon": -113.4934012,
+      "x": -224.748,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1036",
+      "lat": 53.5417966,
+      "lon": -113.4934012,
+      "x": -224.748,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1037",
+      "lat": 53.5382034,
+      "lon": -113.4911337,
+      "x": -74.914,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1038",
+      "lat": 53.5417966,
+      "lon": -113.4911337,
+      "x": -74.914,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1039",
+      "lat": 53.5382034,
+      "lon": -113.4888663,
+      "x": 74.914,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1040",
+      "lat": 53.5417966,
+      "lon": -113.4888663,
+      "x": 74.914,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1041",
+      "lat": 53.5382034,
+      "lon": -113.4865988,
+      "x": 224.748,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1042",
+      "lat": 53.5417966,
+      "lon": -113.4865988,
+      "x": 224.748,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1043",
+      "lat": 53.5382034,
+      "lon": -113.4843313,
+      "x": 374.582,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1044",
+      "lat": 53.5417966,
+      "lon": -113.4843313,
+      "x": 374.582,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1045",
+      "lat": 53.5382034,
+      "lon": -113.4820639,
+      "x": 524.409,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1046",
+      "lat": 53.5417966,
+      "lon": -113.4820639,
+      "x": 524.409,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1047",
+      "lat": 53.5382034,
+      "lon": -113.4797964,
+      "x": 674.243,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1048",
+      "lat": 53.5417966,
+      "lon": -113.4797964,
+      "x": 674.243,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1049",
+      "lat": 53.5382034,
+      "lon": -113.4775289,
+      "x": 824.077,
+      "y": -199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1050",
+      "lat": 53.5417966,
+      "lon": -113.4775289,
+      "x": 824.077,
+      "y": 199.773,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1051",
+      "lat": 53.5401078,
+      "lon": -113.5036048,
+      "x": -898.991,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1052",
+      "lat": 53.5401078,
+      "lon": -113.5026525,
+      "x": -836.064,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1053",
+      "lat": 53.5401078,
+      "lon": -113.500385,
+      "x": -686.23,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1054",
+      "lat": 53.5401078,
+      "lon": -113.4981175,
+      "x": -536.396,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1055",
+      "lat": 53.5401078,
+      "lon": -113.4958501,
+      "x": -386.568,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1056",
+      "lat": 53.5401078,
+      "lon": -113.4935826,
+      "x": -236.734,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1057",
+      "lat": 53.5401078,
+      "lon": -113.4913151,
+      "x": -86.9,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1058",
+      "lat": 53.5401078,
+      "lon": -113.4890477,
+      "x": 62.927,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1059",
+      "lat": 53.5401078,
+      "lon": -113.4867802,
+      "x": 212.761,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1060",
+      "lat": 53.5401078,
+      "lon": -113.4845127,
+      "x": 362.595,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1061",
+      "lat": 53.5401078,
+      "lon": -113.4822453,
+      "x": 512.422,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1062",
+      "lat": 53.5401078,
+      "lon": -113.4799778,
+      "x": 662.256,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1063",
+      "lat": 53.5401078,
+      "lon": -113.4777103,
+      "x": 812.09,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1064",
+      "lat": 53.5401078,
+      "lon": -113.4763952,
+      "x": 898.991,
+      "y": 11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1065",
+      "lat": 53.5398922,
+      "lon": -113.5036048,
+      "x": -898.991,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1066",
+      "lat": 53.5398922,
+      "lon": -113.5026525,
+      "x": -836.064,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1067",
+      "lat": 53.5398922,
+      "lon": -113.500385,
+      "x": -686.23,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1068",
+      "lat": 53.5398922,
+      "lon": -113.4981175,
+      "x": -536.396,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1069",
+      "lat": 53.5398922,
+      "lon": -113.4958501,
+      "x": -386.568,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1070",
+      "lat": 53.5398922,
+      "lon": -113.4935826,
+      "x": -236.734,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1071",
+      "lat": 53.5398922,
+      "lon": -113.4913151,
+      "x": -86.9,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1072",
+      "lat": 53.5398922,
+      "lon": -113.4890477,
+      "x": 62.927,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1073",
+      "lat": 53.5398922,
+      "lon": -113.4867802,
+      "x": 212.761,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1074",
+      "lat": 53.5398922,
+      "lon": -113.4845127,
+      "x": 362.595,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1075",
+      "lat": 53.5398922,
+      "lon": -113.4822453,
+      "x": 512.422,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1076",
+      "lat": 53.5398922,
+      "lon": -113.4799778,
+      "x": 662.256,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1077",
+      "lat": 53.5398922,
+      "lon": -113.4777103,
+      "x": 812.09,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1078",
+      "lat": 53.5398922,
+      "lon": -113.4763952,
+      "x": 898.991,
+      "y": -11.987,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1079",
+      "lat": 53.5364068,
+      "lon": -113.49,
+      "x": 0,
+      "y": -399.546,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    },
+    {
+      "id": "1080",
+      "lat": 53.5435932,
+      "lon": -113.49,
+      "x": 0,
+      "y": 399.546,
+      "intersection": false,
+      "crossing": false,
+      "levelCrossing": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "w1:0",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1025",
+      "to": "1000",
+      "nodes": [
+        "1025",
+        "1000"
+      ],
+      "shape": [
+        [
+          -898.991,
+          0
+        ],
+        [
+          -836.064,
+          0
+        ]
+      ],
+      "lengthM": 62.927,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:1",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1000",
+      "to": "1012",
+      "nodes": [
+        "1000",
+        "1012"
+      ],
+      "shape": [
+        [
+          -836.064,
+          0
+        ],
+        [
+          -824.077,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:2",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1012",
+      "to": "1001",
+      "nodes": [
+        "1012",
+        "1001"
+      ],
+      "shape": [
+        [
+          -824.077,
+          0
+        ],
+        [
+          -686.23,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:3",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1001",
+      "to": "1013",
+      "nodes": [
+        "1001",
+        "1013"
+      ],
+      "shape": [
+        [
+          -686.23,
+          0
+        ],
+        [
+          -674.243,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:4",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1013",
+      "to": "1002",
+      "nodes": [
+        "1013",
+        "1002"
+      ],
+      "shape": [
+        [
+          -674.243,
+          0
+        ],
+        [
+          -536.396,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:5",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1002",
+      "to": "1014",
+      "nodes": [
+        "1002",
+        "1014"
+      ],
+      "shape": [
+        [
+          -536.396,
+          0
+        ],
+        [
+          -524.409,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:6",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1014",
+      "to": "1003",
+      "nodes": [
+        "1014",
+        "1003"
+      ],
+      "shape": [
+        [
+          -524.409,
+          0
+        ],
+        [
+          -386.568,
+          0
+        ]
+      ],
+      "lengthM": 137.841,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:7",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1003",
+      "to": "1015",
+      "nodes": [
+        "1003",
+        "1015"
+      ],
+      "shape": [
+        [
+          -386.568,
+          0
+        ],
+        [
+          -374.582,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:8",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1015",
+      "to": "1004",
+      "nodes": [
+        "1015",
+        "1004"
+      ],
+      "shape": [
+        [
+          -374.582,
+          0
+        ],
+        [
+          -236.734,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:9",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1004",
+      "to": "1016",
+      "nodes": [
+        "1004",
+        "1016"
+      ],
+      "shape": [
+        [
+          -236.734,
+          0
+        ],
+        [
+          -224.748,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:10",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1016",
+      "to": "1005",
+      "nodes": [
+        "1016",
+        "1005"
+      ],
+      "shape": [
+        [
+          -224.748,
+          0
+        ],
+        [
+          -86.9,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:11",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1005",
+      "to": "1017",
+      "nodes": [
+        "1005",
+        "1017"
+      ],
+      "shape": [
+        [
+          -86.9,
+          0
+        ],
+        [
+          -74.914,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:12",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1017",
+      "to": "1024",
+      "nodes": [
+        "1017",
+        "1024"
+      ],
+      "shape": [
+        [
+          -74.914,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lengthM": 74.914,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:13",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1024",
+      "to": "1006",
+      "nodes": [
+        "1024",
+        "1006"
+      ],
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          62.927,
+          0
+        ]
+      ],
+      "lengthM": 62.927,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:14",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1006",
+      "to": "1018",
+      "nodes": [
+        "1006",
+        "1018"
+      ],
+      "shape": [
+        [
+          62.927,
+          0
+        ],
+        [
+          74.914,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:15",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1018",
+      "to": "1007",
+      "nodes": [
+        "1018",
+        "1007"
+      ],
+      "shape": [
+        [
+          74.914,
+          0
+        ],
+        [
+          212.761,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:16",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1007",
+      "to": "1019",
+      "nodes": [
+        "1007",
+        "1019"
+      ],
+      "shape": [
+        [
+          212.761,
+          0
+        ],
+        [
+          224.748,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:17",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1019",
+      "to": "1008",
+      "nodes": [
+        "1019",
+        "1008"
+      ],
+      "shape": [
+        [
+          224.748,
+          0
+        ],
+        [
+          362.595,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:18",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1008",
+      "to": "1020",
+      "nodes": [
+        "1008",
+        "1020"
+      ],
+      "shape": [
+        [
+          362.595,
+          0
+        ],
+        [
+          374.582,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:19",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1020",
+      "to": "1009",
+      "nodes": [
+        "1020",
+        "1009"
+      ],
+      "shape": [
+        [
+          374.582,
+          0
+        ],
+        [
+          512.422,
+          0
+        ]
+      ],
+      "lengthM": 137.841,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:20",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1009",
+      "to": "1021",
+      "nodes": [
+        "1009",
+        "1021"
+      ],
+      "shape": [
+        [
+          512.422,
+          0
+        ],
+        [
+          524.409,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:21",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1021",
+      "to": "1010",
+      "nodes": [
+        "1021",
+        "1010"
+      ],
+      "shape": [
+        [
+          524.409,
+          0
+        ],
+        [
+          662.256,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:22",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1010",
+      "to": "1022",
+      "nodes": [
+        "1010",
+        "1022"
+      ],
+      "shape": [
+        [
+          662.256,
+          0
+        ],
+        [
+          674.243,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:23",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1022",
+      "to": "1011",
+      "nodes": [
+        "1022",
+        "1011"
+      ],
+      "shape": [
+        [
+          674.243,
+          0
+        ],
+        [
+          812.09,
+          0
+        ]
+      ],
+      "lengthM": 137.847,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:24",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1011",
+      "to": "1023",
+      "nodes": [
+        "1011",
+        "1023"
+      ],
+      "shape": [
+        [
+          812.09,
+          0
+        ],
+        [
+          824.077,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w1:25",
+      "wayId": "1",
+      "layer": "road",
+      "from": "1023",
+      "to": "1026",
+      "nodes": [
+        "1023",
+        "1026"
+      ],
+      "shape": [
+        [
+          824.077,
+          0
+        ],
+        [
+          898.991,
+          0
+        ]
+      ],
+      "lengthM": 74.914,
+      "name": "Corridor Avenue",
+      "road": {
+        "highway": "secondary",
+        "oneway": 0,
+        "lanes": {
+          "forward": 2,
+          "backward": 2
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": "both",
+        "maxspeedKmh": 50
+      }
+    },
+    {
+      "id": "w2:0",
+      "wayId": "2",
+      "layer": "road",
+      "from": "1027",
+      "to": "1012",
+      "nodes": [
+        "1027",
+        "1012"
+      ],
+      "shape": [
+        [
+          -824.077,
+          -199.773
+        ],
+        [
+          -824.077,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "1st Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w2:1",
+      "wayId": "2",
+      "layer": "road",
+      "from": "1012",
+      "to": "1028",
+      "nodes": [
+        "1012",
+        "1028"
+      ],
+      "shape": [
+        [
+          -824.077,
+          0
+        ],
+        [
+          -824.077,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "1st Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w3:0",
+      "wayId": "3",
+      "layer": "road",
+      "from": "1029",
+      "to": "1013",
+      "nodes": [
+        "1029",
+        "1013"
+      ],
+      "shape": [
+        [
+          -674.243,
+          -199.773
+        ],
+        [
+          -674.243,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "2nd Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w3:1",
+      "wayId": "3",
+      "layer": "road",
+      "from": "1013",
+      "to": "1030",
+      "nodes": [
+        "1013",
+        "1030"
+      ],
+      "shape": [
+        [
+          -674.243,
+          0
+        ],
+        [
+          -674.243,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "2nd Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w4:0",
+      "wayId": "4",
+      "layer": "road",
+      "from": "1031",
+      "to": "1014",
+      "nodes": [
+        "1031",
+        "1014"
+      ],
+      "shape": [
+        [
+          -524.409,
+          -199.773
+        ],
+        [
+          -524.409,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "3rd Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 1,
+        "lanes": {
+          "forward": 1,
+          "backward": 0
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w4:1",
+      "wayId": "4",
+      "layer": "road",
+      "from": "1014",
+      "to": "1032",
+      "nodes": [
+        "1014",
+        "1032"
+      ],
+      "shape": [
+        [
+          -524.409,
+          0
+        ],
+        [
+          -524.409,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "3rd Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 1,
+        "lanes": {
+          "forward": 1,
+          "backward": 0
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w5:0",
+      "wayId": "5",
+      "layer": "road",
+      "from": "1033",
+      "to": "1015",
+      "nodes": [
+        "1033",
+        "1015"
+      ],
+      "shape": [
+        [
+          -374.582,
+          -199.773
+        ],
+        [
+          -374.582,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "4th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w5:1",
+      "wayId": "5",
+      "layer": "road",
+      "from": "1015",
+      "to": "1034",
+      "nodes": [
+        "1015",
+        "1034"
+      ],
+      "shape": [
+        [
+          -374.582,
+          0
+        ],
+        [
+          -374.582,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "4th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w6:0",
+      "wayId": "6",
+      "layer": "road",
+      "from": "1035",
+      "to": "1016",
+      "nodes": [
+        "1035",
+        "1016"
+      ],
+      "shape": [
+        [
+          -224.748,
+          -199.773
+        ],
+        [
+          -224.748,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "5th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w6:1",
+      "wayId": "6",
+      "layer": "road",
+      "from": "1016",
+      "to": "1036",
+      "nodes": [
+        "1016",
+        "1036"
+      ],
+      "shape": [
+        [
+          -224.748,
+          0
+        ],
+        [
+          -224.748,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "5th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w7:0",
+      "wayId": "7",
+      "layer": "road",
+      "from": "1037",
+      "to": "1017",
+      "nodes": [
+        "1037",
+        "1017"
+      ],
+      "shape": [
+        [
+          -74.914,
+          -199.773
+        ],
+        [
+          -74.914,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "6th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w7:1",
+      "wayId": "7",
+      "layer": "road",
+      "from": "1017",
+      "to": "1038",
+      "nodes": [
+        "1017",
+        "1038"
+      ],
+      "shape": [
+        [
+          -74.914,
+          0
+        ],
+        [
+          -74.914,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "6th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w8:0",
+      "wayId": "8",
+      "layer": "road",
+      "from": "1039",
+      "to": "1018",
+      "nodes": [
+        "1039",
+        "1018"
+      ],
+      "shape": [
+        [
+          74.914,
+          -199.773
+        ],
+        [
+          74.914,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "7th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w8:1",
+      "wayId": "8",
+      "layer": "road",
+      "from": "1018",
+      "to": "1040",
+      "nodes": [
+        "1018",
+        "1040"
+      ],
+      "shape": [
+        [
+          74.914,
+          0
+        ],
+        [
+          74.914,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "7th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w9:0",
+      "wayId": "9",
+      "layer": "road",
+      "from": "1041",
+      "to": "1019",
+      "nodes": [
+        "1041",
+        "1019"
+      ],
+      "shape": [
+        [
+          224.748,
+          -199.773
+        ],
+        [
+          224.748,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "8th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w9:1",
+      "wayId": "9",
+      "layer": "road",
+      "from": "1019",
+      "to": "1042",
+      "nodes": [
+        "1019",
+        "1042"
+      ],
+      "shape": [
+        [
+          224.748,
+          0
+        ],
+        [
+          224.748,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "8th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": true,
+          "backward": true
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w10:0",
+      "wayId": "10",
+      "layer": "road",
+      "from": "1043",
+      "to": "1020",
+      "nodes": [
+        "1043",
+        "1020"
+      ],
+      "shape": [
+        [
+          374.582,
+          -199.773
+        ],
+        [
+          374.582,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "9th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": -1,
+        "lanes": {
+          "forward": 0,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w10:1",
+      "wayId": "10",
+      "layer": "road",
+      "from": "1020",
+      "to": "1044",
+      "nodes": [
+        "1020",
+        "1044"
+      ],
+      "shape": [
+        [
+          374.582,
+          0
+        ],
+        [
+          374.582,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "9th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": -1,
+        "lanes": {
+          "forward": 0,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w11:0",
+      "wayId": "11",
+      "layer": "road",
+      "from": "1045",
+      "to": "1021",
+      "nodes": [
+        "1045",
+        "1021"
+      ],
+      "shape": [
+        [
+          524.409,
+          -199.773
+        ],
+        [
+          524.409,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "10th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w11:1",
+      "wayId": "11",
+      "layer": "road",
+      "from": "1021",
+      "to": "1046",
+      "nodes": [
+        "1021",
+        "1046"
+      ],
+      "shape": [
+        [
+          524.409,
+          0
+        ],
+        [
+          524.409,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "10th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w12:0",
+      "wayId": "12",
+      "layer": "road",
+      "from": "1047",
+      "to": "1022",
+      "nodes": [
+        "1047",
+        "1022"
+      ],
+      "shape": [
+        [
+          674.243,
+          -199.773
+        ],
+        [
+          674.243,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "11th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w12:1",
+      "wayId": "12",
+      "layer": "road",
+      "from": "1022",
+      "to": "1048",
+      "nodes": [
+        "1022",
+        "1048"
+      ],
+      "shape": [
+        [
+          674.243,
+          0
+        ],
+        [
+          674.243,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "11th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w13:0",
+      "wayId": "13",
+      "layer": "road",
+      "from": "1049",
+      "to": "1023",
+      "nodes": [
+        "1049",
+        "1023"
+      ],
+      "shape": [
+        [
+          824.077,
+          -199.773
+        ],
+        [
+          824.077,
+          0
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "12th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w13:1",
+      "wayId": "13",
+      "layer": "road",
+      "from": "1023",
+      "to": "1050",
+      "nodes": [
+        "1023",
+        "1050"
+      ],
+      "shape": [
+        [
+          824.077,
+          0
+        ],
+        [
+          824.077,
+          199.773
+        ]
+      ],
+      "lengthM": 199.773,
+      "name": "12th Street",
+      "road": {
+        "highway": "residential",
+        "oneway": 0,
+        "lanes": {
+          "forward": 1,
+          "backward": 1
+        },
+        "bikeLane": {
+          "forward": false,
+          "backward": false
+        },
+        "sidewalk": null,
+        "maxspeedKmh": 40
+      }
+    },
+    {
+      "id": "w14:0",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1051",
+      "to": "1052",
+      "nodes": [
+        "1051",
+        "1052"
+      ],
+      "shape": [
+        [
+          -898.991,
+          11.987
+        ],
+        [
+          -836.064,
+          11.987
+        ]
+      ],
+      "lengthM": 62.927,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:1",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1052",
+      "to": "1053",
+      "nodes": [
+        "1052",
+        "1053"
+      ],
+      "shape": [
+        [
+          -836.064,
+          11.987
+        ],
+        [
+          -686.23,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:2",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1053",
+      "to": "1054",
+      "nodes": [
+        "1053",
+        "1054"
+      ],
+      "shape": [
+        [
+          -686.23,
+          11.987
+        ],
+        [
+          -536.396,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:3",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1054",
+      "to": "1055",
+      "nodes": [
+        "1054",
+        "1055"
+      ],
+      "shape": [
+        [
+          -536.396,
+          11.987
+        ],
+        [
+          -386.568,
+          11.987
+        ]
+      ],
+      "lengthM": 149.827,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:4",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1055",
+      "to": "1056",
+      "nodes": [
+        "1055",
+        "1056"
+      ],
+      "shape": [
+        [
+          -386.568,
+          11.987
+        ],
+        [
+          -236.734,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:5",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1056",
+      "to": "1057",
+      "nodes": [
+        "1056",
+        "1057"
+      ],
+      "shape": [
+        [
+          -236.734,
+          11.987
+        ],
+        [
+          -86.9,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:6",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1057",
+      "to": "1058",
+      "nodes": [
+        "1057",
+        "1058"
+      ],
+      "shape": [
+        [
+          -86.9,
+          11.987
+        ],
+        [
+          62.927,
+          11.987
+        ]
+      ],
+      "lengthM": 149.827,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:7",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1058",
+      "to": "1059",
+      "nodes": [
+        "1058",
+        "1059"
+      ],
+      "shape": [
+        [
+          62.927,
+          11.987
+        ],
+        [
+          212.761,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:8",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1059",
+      "to": "1060",
+      "nodes": [
+        "1059",
+        "1060"
+      ],
+      "shape": [
+        [
+          212.761,
+          11.987
+        ],
+        [
+          362.595,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:9",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1060",
+      "to": "1061",
+      "nodes": [
+        "1060",
+        "1061"
+      ],
+      "shape": [
+        [
+          362.595,
+          11.987
+        ],
+        [
+          512.422,
+          11.987
+        ]
+      ],
+      "lengthM": 149.827,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:10",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1061",
+      "to": "1062",
+      "nodes": [
+        "1061",
+        "1062"
+      ],
+      "shape": [
+        [
+          512.422,
+          11.987
+        ],
+        [
+          662.256,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:11",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1062",
+      "to": "1063",
+      "nodes": [
+        "1062",
+        "1063"
+      ],
+      "shape": [
+        [
+          662.256,
+          11.987
+        ],
+        [
+          812.09,
+          11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w14:12",
+      "wayId": "14",
+      "layer": "sidewalk",
+      "from": "1063",
+      "to": "1064",
+      "nodes": [
+        "1063",
+        "1064"
+      ],
+      "shape": [
+        [
+          812.09,
+          11.987
+        ],
+        [
+          898.991,
+          11.987
+        ]
+      ],
+      "lengthM": 86.9,
+      "name": "Corridor Avenue north sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:0",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1065",
+      "to": "1066",
+      "nodes": [
+        "1065",
+        "1066"
+      ],
+      "shape": [
+        [
+          -898.991,
+          -11.987
+        ],
+        [
+          -836.064,
+          -11.987
+        ]
+      ],
+      "lengthM": 62.927,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:1",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1066",
+      "to": "1067",
+      "nodes": [
+        "1066",
+        "1067"
+      ],
+      "shape": [
+        [
+          -836.064,
+          -11.987
+        ],
+        [
+          -686.23,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:2",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1067",
+      "to": "1068",
+      "nodes": [
+        "1067",
+        "1068"
+      ],
+      "shape": [
+        [
+          -686.23,
+          -11.987
+        ],
+        [
+          -536.396,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:3",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1068",
+      "to": "1069",
+      "nodes": [
+        "1068",
+        "1069"
+      ],
+      "shape": [
+        [
+          -536.396,
+          -11.987
+        ],
+        [
+          -386.568,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.828,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:4",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1069",
+      "to": "1070",
+      "nodes": [
+        "1069",
+        "1070"
+      ],
+      "shape": [
+        [
+          -386.568,
+          -11.987
+        ],
+        [
+          -236.734,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:5",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1070",
+      "to": "1071",
+      "nodes": [
+        "1070",
+        "1071"
+      ],
+      "shape": [
+        [
+          -236.734,
+          -11.987
+        ],
+        [
+          -86.9,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:6",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1071",
+      "to": "1072",
+      "nodes": [
+        "1071",
+        "1072"
+      ],
+      "shape": [
+        [
+          -86.9,
+          -11.987
+        ],
+        [
+          62.927,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.828,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:7",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1072",
+      "to": "1073",
+      "nodes": [
+        "1072",
+        "1073"
+      ],
+      "shape": [
+        [
+          62.927,
+          -11.987
+        ],
+        [
+          212.761,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:8",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1073",
+      "to": "1074",
+      "nodes": [
+        "1073",
+        "1074"
+      ],
+      "shape": [
+        [
+          212.761,
+          -11.987
+        ],
+        [
+          362.595,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:9",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1074",
+      "to": "1075",
+      "nodes": [
+        "1074",
+        "1075"
+      ],
+      "shape": [
+        [
+          362.595,
+          -11.987
+        ],
+        [
+          512.422,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.828,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:10",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1075",
+      "to": "1076",
+      "nodes": [
+        "1075",
+        "1076"
+      ],
+      "shape": [
+        [
+          512.422,
+          -11.987
+        ],
+        [
+          662.256,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:11",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1076",
+      "to": "1077",
+      "nodes": [
+        "1076",
+        "1077"
+      ],
+      "shape": [
+        [
+          662.256,
+          -11.987
+        ],
+        [
+          812.09,
+          -11.987
+        ]
+      ],
+      "lengthM": 149.834,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w15:12",
+      "wayId": "15",
+      "layer": "sidewalk",
+      "from": "1077",
+      "to": "1078",
+      "nodes": [
+        "1077",
+        "1078"
+      ],
+      "shape": [
+        [
+          812.09,
+          -11.987
+        ],
+        [
+          898.991,
+          -11.987
+        ]
+      ],
+      "lengthM": 86.901,
+      "name": "Corridor Avenue south sidewalk",
+      "road": null
+    },
+    {
+      "id": "w16:0",
+      "wayId": "16",
+      "layer": "crosswalk",
+      "from": "1066",
+      "to": "1000",
+      "nodes": [
+        "1066",
+        "1000"
+      ],
+      "shape": [
+        [
+          -836.064,
+          -11.987
+        ],
+        [
+          -836.064,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w16:1",
+      "wayId": "16",
+      "layer": "crosswalk",
+      "from": "1000",
+      "to": "1052",
+      "nodes": [
+        "1000",
+        "1052"
+      ],
+      "shape": [
+        [
+          -836.064,
+          0
+        ],
+        [
+          -836.064,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w17:0",
+      "wayId": "17",
+      "layer": "crosswalk",
+      "from": "1067",
+      "to": "1001",
+      "nodes": [
+        "1067",
+        "1001"
+      ],
+      "shape": [
+        [
+          -686.23,
+          -11.987
+        ],
+        [
+          -686.23,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w17:1",
+      "wayId": "17",
+      "layer": "crosswalk",
+      "from": "1001",
+      "to": "1053",
+      "nodes": [
+        "1001",
+        "1053"
+      ],
+      "shape": [
+        [
+          -686.23,
+          0
+        ],
+        [
+          -686.23,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w18:0",
+      "wayId": "18",
+      "layer": "crosswalk",
+      "from": "1068",
+      "to": "1002",
+      "nodes": [
+        "1068",
+        "1002"
+      ],
+      "shape": [
+        [
+          -536.396,
+          -11.987
+        ],
+        [
+          -536.396,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w18:1",
+      "wayId": "18",
+      "layer": "crosswalk",
+      "from": "1002",
+      "to": "1054",
+      "nodes": [
+        "1002",
+        "1054"
+      ],
+      "shape": [
+        [
+          -536.396,
+          0
+        ],
+        [
+          -536.396,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w19:0",
+      "wayId": "19",
+      "layer": "crosswalk",
+      "from": "1069",
+      "to": "1003",
+      "nodes": [
+        "1069",
+        "1003"
+      ],
+      "shape": [
+        [
+          -386.568,
+          -11.987
+        ],
+        [
+          -386.568,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w19:1",
+      "wayId": "19",
+      "layer": "crosswalk",
+      "from": "1003",
+      "to": "1055",
+      "nodes": [
+        "1003",
+        "1055"
+      ],
+      "shape": [
+        [
+          -386.568,
+          0
+        ],
+        [
+          -386.568,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w20:0",
+      "wayId": "20",
+      "layer": "crosswalk",
+      "from": "1070",
+      "to": "1004",
+      "nodes": [
+        "1070",
+        "1004"
+      ],
+      "shape": [
+        [
+          -236.734,
+          -11.987
+        ],
+        [
+          -236.734,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w20:1",
+      "wayId": "20",
+      "layer": "crosswalk",
+      "from": "1004",
+      "to": "1056",
+      "nodes": [
+        "1004",
+        "1056"
+      ],
+      "shape": [
+        [
+          -236.734,
+          0
+        ],
+        [
+          -236.734,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w21:0",
+      "wayId": "21",
+      "layer": "crosswalk",
+      "from": "1071",
+      "to": "1005",
+      "nodes": [
+        "1071",
+        "1005"
+      ],
+      "shape": [
+        [
+          -86.9,
+          -11.987
+        ],
+        [
+          -86.9,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w21:1",
+      "wayId": "21",
+      "layer": "crosswalk",
+      "from": "1005",
+      "to": "1057",
+      "nodes": [
+        "1005",
+        "1057"
+      ],
+      "shape": [
+        [
+          -86.9,
+          0
+        ],
+        [
+          -86.9,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w22:0",
+      "wayId": "22",
+      "layer": "crosswalk",
+      "from": "1072",
+      "to": "1006",
+      "nodes": [
+        "1072",
+        "1006"
+      ],
+      "shape": [
+        [
+          62.927,
+          -11.987
+        ],
+        [
+          62.927,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w22:1",
+      "wayId": "22",
+      "layer": "crosswalk",
+      "from": "1006",
+      "to": "1058",
+      "nodes": [
+        "1006",
+        "1058"
+      ],
+      "shape": [
+        [
+          62.927,
+          0
+        ],
+        [
+          62.927,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w23:0",
+      "wayId": "23",
+      "layer": "crosswalk",
+      "from": "1073",
+      "to": "1007",
+      "nodes": [
+        "1073",
+        "1007"
+      ],
+      "shape": [
+        [
+          212.761,
+          -11.987
+        ],
+        [
+          212.761,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w23:1",
+      "wayId": "23",
+      "layer": "crosswalk",
+      "from": "1007",
+      "to": "1059",
+      "nodes": [
+        "1007",
+        "1059"
+      ],
+      "shape": [
+        [
+          212.761,
+          0
+        ],
+        [
+          212.761,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w24:0",
+      "wayId": "24",
+      "layer": "crosswalk",
+      "from": "1074",
+      "to": "1008",
+      "nodes": [
+        "1074",
+        "1008"
+      ],
+      "shape": [
+        [
+          362.595,
+          -11.987
+        ],
+        [
+          362.595,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w24:1",
+      "wayId": "24",
+      "layer": "crosswalk",
+      "from": "1008",
+      "to": "1060",
+      "nodes": [
+        "1008",
+        "1060"
+      ],
+      "shape": [
+        [
+          362.595,
+          0
+        ],
+        [
+          362.595,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w25:0",
+      "wayId": "25",
+      "layer": "crosswalk",
+      "from": "1075",
+      "to": "1009",
+      "nodes": [
+        "1075",
+        "1009"
+      ],
+      "shape": [
+        [
+          512.422,
+          -11.987
+        ],
+        [
+          512.422,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w25:1",
+      "wayId": "25",
+      "layer": "crosswalk",
+      "from": "1009",
+      "to": "1061",
+      "nodes": [
+        "1009",
+        "1061"
+      ],
+      "shape": [
+        [
+          512.422,
+          0
+        ],
+        [
+          512.422,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w26:0",
+      "wayId": "26",
+      "layer": "crosswalk",
+      "from": "1076",
+      "to": "1010",
+      "nodes": [
+        "1076",
+        "1010"
+      ],
+      "shape": [
+        [
+          662.256,
+          -11.987
+        ],
+        [
+          662.256,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w26:1",
+      "wayId": "26",
+      "layer": "crosswalk",
+      "from": "1010",
+      "to": "1062",
+      "nodes": [
+        "1010",
+        "1062"
+      ],
+      "shape": [
+        [
+          662.256,
+          0
+        ],
+        [
+          662.256,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w27:0",
+      "wayId": "27",
+      "layer": "crosswalk",
+      "from": "1077",
+      "to": "1011",
+      "nodes": [
+        "1077",
+        "1011"
+      ],
+      "shape": [
+        [
+          812.09,
+          -11.987
+        ],
+        [
+          812.09,
+          0
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w27:1",
+      "wayId": "27",
+      "layer": "crosswalk",
+      "from": "1011",
+      "to": "1063",
+      "nodes": [
+        "1011",
+        "1063"
+      ],
+      "shape": [
+        [
+          812.09,
+          0
+        ],
+        [
+          812.09,
+          11.987
+        ]
+      ],
+      "lengthM": 11.987,
+      "name": null,
+      "road": null
+    },
+    {
+      "id": "w28:0",
+      "wayId": "28",
+      "layer": "bike",
+      "from": "1034",
+      "to": "1036",
+      "nodes": [
+        "1034",
+        "1036"
+      ],
+      "shape": [
+        [
+          -374.582,
+          199.773
+        ],
+        [
+          -224.748,
+          199.773
+        ]
+      ],
+      "lengthM": 149.828,
+      "name": "Riverside Cycleway",
+      "road": null
+    },
+    {
+      "id": "w28:1",
+      "wayId": "28",
+      "layer": "bike",
+      "from": "1036",
+      "to": "1038",
+      "nodes": [
+        "1036",
+        "1038"
+      ],
+      "shape": [
+        [
+          -224.748,
+          199.773
+        ],
+        [
+          -74.914,
+          199.773
+        ]
+      ],
+      "lengthM": 149.828,
+      "name": "Riverside Cycleway",
+      "road": null
+    },
+    {
+      "id": "w28:2",
+      "wayId": "28",
+      "layer": "bike",
+      "from": "1038",
+      "to": "1040",
+      "nodes": [
+        "1038",
+        "1040"
+      ],
+      "shape": [
+        [
+          -74.914,
+          199.773
+        ],
+        [
+          74.914,
+          199.773
+        ]
+      ],
+      "lengthM": 149.821,
+      "name": "Riverside Cycleway",
+      "road": null
+    },
+    {
+      "id": "w28:3",
+      "wayId": "28",
+      "layer": "bike",
+      "from": "1040",
+      "to": "1042",
+      "nodes": [
+        "1040",
+        "1042"
+      ],
+      "shape": [
+        [
+          74.914,
+          199.773
+        ],
+        [
+          224.748,
+          199.773
+        ]
+      ],
+      "lengthM": 149.828,
+      "name": "Riverside Cycleway",
+      "road": null
+    },
+    {
+      "id": "w29:0",
+      "wayId": "29",
+      "layer": "rail",
+      "from": "1079",
+      "to": "1024",
+      "nodes": [
+        "1079",
+        "1024"
+      ],
+      "shape": [
+        [
+          0,
+          -399.546
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lengthM": 399.546,
+      "name": "Line 1",
+      "road": null
+    },
+    {
+      "id": "w29:1",
+      "wayId": "29",
+      "layer": "rail",
+      "from": "1024",
+      "to": "1080",
+      "nodes": [
+        "1024",
+        "1080"
+      ],
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          399.546
+        ]
+      ],
+      "lengthM": 399.546,
+      "name": "Line 1",
+      "road": null
+    }
+  ],
+  "stats": {
+    "nodes": 81,
+    "edges": 106,
+    "intersections": 12,
+    "edgesByLayer": {
+      "road": 50,
+      "bike": 4,
+      "crosswalk": 24,
+      "sidewalk": 26,
+      "rail": 2
+    }
+  },
+  "warnings": []
+}

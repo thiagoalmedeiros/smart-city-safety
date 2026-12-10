@@ -1,0 +1,40 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <span class="lamp lamp-stop"></span><span class="lamp lamp-wait"></span
+        ><span class="lamp lamp-go"></span>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Corridor Control</span>
+        <span class="brand-sub">Smart City Safety</span>
+      </span>
+    </div>
+    <nav aria-label="Main">
+      @for (item of nav; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          >{{ item.label }}</a
+        >
+      }
+    </nav>
+    <p class="sidebar-foot">
+      Simulation data lives in memory and resets when the service restarts.
+    </p>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1>{{ page().heading }}</h1>
+        <p class="subtitle">{{ page().subtitle }}</p>
+      </div>
+      <scs-status-badge [status]="api.status()" />
+    </header>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

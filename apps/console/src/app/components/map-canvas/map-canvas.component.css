@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border-radius: var(--scs-radius-md);
+  background: var(--scs-map-bg);
+}

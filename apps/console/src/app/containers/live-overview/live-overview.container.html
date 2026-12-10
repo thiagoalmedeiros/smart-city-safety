@@ -1,0 +1,21 @@
+<div class="stack">
+  <scs-hero-banner
+    eyebrow="Corridor Avenue"
+    heading="Live corridor"
+    text="Vehicles, bikes, pedestrians and trams moving through twelve signalised intersections, recorded tick by tick in an in-memory database."
+  />
+
+  <section class="figures" aria-label="Run figures">
+    @for (figure of figures(); track figure.label) {
+      <scs-kpi-card [label]="figure.label" [value]="figure.value" />
+    }
+  </section>
+
+  <section class="panel">
+    <header class="panel-head">
+      <h3>Map</h3>
+      <scs-mode-legend [items]="legend()" />
+    </header>
+    <scs-map-canvas [graph]="api.graph()" [agents]="agents()" />
+  </section>
+</div>
