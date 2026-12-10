@@ -30,7 +30,7 @@ describe('App shell', () => {
     const { el } = await boot('/');
     expect(el.querySelector('.sidebar .brand-name')?.textContent?.trim()).toBe('Smart City Safety');
     expect(el.querySelector('.sidebar .brand-sub')?.textContent?.trim()).toBe(
-      'Unified smart-city platform',
+      'LiDAR & Video Perception-to-Signal Engine',
     );
     const links = [...el.querySelectorAll<HTMLAnchorElement>('.sidebar nav a')].map((a) => [
       a.textContent?.trim(),
@@ -55,6 +55,9 @@ describe('App shell', () => {
     await router.navigateByUrl('/platform');
     await fixture.whenStable();
     expect(heading(el)).toBe('Platform');
+    expect(el.querySelector('.topbar .subtitle')?.textContent?.trim()).toBe(
+      'Every module of the LiDAR & Video Perception-to-Signal Engine',
+    );
     expect(el.querySelector('scs-platform-page')).not.toBeNull();
   });
 
@@ -67,6 +70,9 @@ describe('App shell', () => {
   it('REQ-CON-001 shows the connection badge in the top bar', async () => {
     const { el, fixture, http } = await boot('/network');
     expect(el.querySelector('.topbar scs-status-badge')?.textContent?.trim()).toBe('Connecting…');
+    http
+      .match('/api/graph')
+      .forEach((r) => r.flush({ schema: 'urban-graph/1', source: 't', nodes: [], edges: [] }));
     http.match('/api/state').forEach((r) => r.flush({ tick: 1, agents: [] }));
     await fixture.whenStable();
     expect(el.querySelector('.topbar scs-status-badge')?.textContent?.trim()).toBe('Live');

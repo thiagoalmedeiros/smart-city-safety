@@ -26,20 +26,20 @@ const SAMPLE: PlatformModule[] = [
     milestones: ['T01'],
   },
   {
-    id: 'guide',
-    layer: 'assistive',
-    name: 'Pedestrian guide',
-    summary: 'Spoken cues.',
+    id: 'fusion',
+    layer: 'fusion',
+    name: 'Multi-object Kalman fusion',
+    summary: 'Cross-sensor association.',
     status: 'planned',
-    milestones: ['T05'],
+    milestones: ['M10', 'M11'],
   },
   {
     id: 'ops',
     layer: 'operations',
-    name: 'Console',
+    name: 'Split-view console & WebM export',
     summary: 'One screen.',
     status: 'in-progress',
-    milestones: ['T00', 'T22'],
+    milestones: ['T00', 'M17'],
   },
 ];
 
@@ -49,18 +49,18 @@ describe('PlatformOverviewContainer', () => {
   it('REQ-CON-009 groups modules by layer in platform order with name, summary, status and milestones', async () => {
     const el = await render(SAMPLE);
     const layers = [...el.querySelectorAll('.layer')].map((s) => text(s.querySelector('h3')));
-    expect(layers).toEqual(['City model', 'Assistive navigation', 'Operations']);
-    const guide = [...el.querySelectorAll('scs-module-card')].find((c) =>
-      text(c).includes('Pedestrian guide'),
+    expect(layers).toEqual(['City model', 'Fusion', 'Operations']);
+    const fusion = [...el.querySelectorAll('scs-module-card')].find((c) =>
+      text(c).includes('Multi-object Kalman fusion'),
     )!;
-    expect(text(guide.querySelector('.module-summary'))).toBe('Spoken cues.');
-    expect(text(guide.querySelector('.module-status'))).toBe('Planned');
-    expect(text(guide.querySelector('.module-milestones'))).toBe('T05');
+    expect(text(fusion.querySelector('.module-summary'))).toBe('Cross-sensor association.');
+    expect(text(fusion.querySelector('.module-status'))).toBe('Planned');
+    expect(text(fusion.querySelector('.module-milestones'))).toBe('M10 · M11');
     const ops = [...el.querySelectorAll('scs-module-card')].find((c) =>
-      text(c).includes('Console'),
+      text(c).includes('Split-view console & WebM export'),
     )!;
     expect(text(ops.querySelector('.module-status'))).toBe('In progress');
-    expect(text(ops.querySelector('.module-milestones'))).toBe('T00 · T22');
+    expect(text(ops.querySelector('.module-milestones'))).toBe('T00 · M17');
   });
 
   it('REQ-CON-009 counts the modules per status', async () => {
@@ -77,28 +77,31 @@ describe('PlatformOverviewContainer', () => {
     ]);
   });
 
-  it('REQ-CON-009 covers every layer of the unified system in the real catalogue, assistive navigation included', async () => {
+  it('REQ-CON-009 renders all 16 modules across the 9 roadmap layers matching kb/roadmap.md', async () => {
     const el = await render();
     const layers = [...el.querySelectorAll('.layer h3')].map((h) => text(h));
     expect(layers).toEqual([
       'City model',
-      'Sensing',
-      'Perception',
-      'Safety analytics',
-      'Assistive navigation',
-      'Mobility and signals',
-      'Infrastructure auditors',
-      'Hazards and resilience',
+      'Storage',
+      'LiDAR core',
+      'Video core',
+      'Fusion',
+      'Analytics',
+      'Control',
       'Operations',
+      'Verification',
     ]);
-    const assistive = el.querySelector('.layer-assistive');
-    expect(text(assistive)).toMatch(/blind and low-vision/);
-    const live = [...el.querySelectorAll('scs-module-card')].filter(
-      (c) => text(c.querySelector('.module-status')) === 'Live',
-    );
+    const cards = [...el.querySelectorAll('scs-module-card')];
+    expect(cards).toHaveLength(16);
+    const live = cards.filter((c) => text(c.querySelector('.module-status')) === 'Live');
     expect(live.map((c) => text(c.querySelector('.module-name')))).toEqual([
       'Urban graph',
-      'City simulation',
+      'District traffic simulation',
     ]);
+    const planned = cards.filter((c) => text(c.querySelector('.module-status')) === 'Planned');
+    expect(planned).toHaveLength(14);
+    expect(text(el.querySelector('.layer-verification'))).toContain(
+      'CPU soak benchmarks & Playwright E2E',
+    );
   });
 });

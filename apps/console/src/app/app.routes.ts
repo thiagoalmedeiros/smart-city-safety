@@ -17,7 +17,10 @@ export const routes: Routes = [
   {
     path: 'platform',
     title: 'Platform · Smart City Safety',
-    data: { heading: 'Platform', subtitle: 'Every module of the unified smart-city system' },
+    data: {
+      heading: 'Platform',
+      subtitle: 'Every module of the LiDAR & Video Perception-to-Signal Engine',
+    },
     loadComponent: () => import('./pages/platform/platform.page').then((m) => m.PlatformPage),
   },
   { path: '**', redirectTo: '' },

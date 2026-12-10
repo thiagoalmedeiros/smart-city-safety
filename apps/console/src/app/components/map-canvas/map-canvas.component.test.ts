@@ -23,7 +23,10 @@ const GRAPH: UrbanGraph = {
 };
 
 describe('MapCanvasComponent', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it('REQ-CON-004 renders a labelled canvas and redraws when the agents change', async () => {
     const arcs: number[] = [];
@@ -67,5 +70,49 @@ describe('MapCanvasComponent', () => {
     fixture.componentRef.setInput('agents', []);
     await fixture.whenStable();
     expect(getContext).not.toHaveBeenCalled();
+  });
+
+  it('REQ-CON-004 re-renders on ResizeObserver callbacks and disconnects on destroy', async () => {
+    let resizeCb: ResizeObserverCallback | undefined;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: ResizeObserverCallback) {
+          resizeCb = cb;
+        }
+        observe = observe;
+        disconnect = disconnect;
+        unobserve = vi.fn();
+      },
+    );
+    const arcs: number[] = [];
+    const fake = {
+      fillRect: () => undefined,
+      beginPath: () => undefined,
+      moveTo: () => undefined,
+      lineTo: () => undefined,
+      stroke: () => undefined,
+      fill: () => undefined,
+      setLineDash: () => undefined,
+      arc: (x: number) => arcs.push(x),
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      fake as unknown as CanvasRenderingContext2D,
+    );
+    const fixture = TestBed.createComponent(MapCanvasComponent);
+    fixture.componentRef.setInput('graph', GRAPH);
+    fixture.componentRef.setInput('agents', [{ id: 1, mode: 'bike', x: 5, y: 0 }]);
+    await fixture.whenStable();
+    expect(observe).toHaveBeenCalledTimes(1);
+    expect(arcs).toHaveLength(1);
+    resizeCb?.([], {} as ResizeObserver);
+    expect(arcs).toHaveLength(2);
+    fixture.destroy();
+    expect(disconnect).toHaveBeenCalledTimes(1);
   });
 });

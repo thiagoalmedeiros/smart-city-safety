@@ -39,7 +39,7 @@ export class NetworkReportContainer {
     return nodes
       .map((n) => ({ n, kind: kindOf(n) }))
       .filter((r): r is { n: GraphNode; kind: Omit<NodeRow, 'id' | 'position'> } => r.kind !== null)
-      .sort((a, b) => Number(a.n.id) - Number(b.n.id))
+      .sort((a, b) => a.n.id.localeCompare(b.n.id, undefined, { numeric: true }))
       .map(({ n, kind }) => ({
         id: n.id,
         position: `${Math.round(n.x)} m, ${Math.round(n.y)} m`,

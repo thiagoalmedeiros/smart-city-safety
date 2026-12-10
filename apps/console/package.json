@@ -34,7 +34,7 @@
     "vitest": "^5.0.0"
   },
   "license": "MIT",
-  "description": "Smart City Safety: the operations console of the unified smart-city platform.",
+  "description": "Smart City Safety: operations console of the LiDAR & Video Perception-to-Signal Engine.",
   "engines": {
     "node": ">=22.12"
   }

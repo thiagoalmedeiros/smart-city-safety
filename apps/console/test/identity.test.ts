@@ -25,6 +25,9 @@ describe('visual identity', () => {
       '--scs-surface',
       '--scs-ink',
       '--scs-radius-md',
+      '--scs-radius-panel',
+      '--scs-bg-glow-left',
+      '--scs-bg-glow-right',
       '--scs-shadow-sm',
     ]) {
       expect(tokensDefined.has(token), token).toBe(true);
@@ -35,11 +38,20 @@ describe('visual identity', () => {
       expect(tokensDefined.has(`--scs-layer-${layer}`)).toBe(true);
   });
 
-  it('REQ-CON-007 uses only defined tokens and no colour literals in component stylesheets', () => {
+  it('REQ-CON-007 uses radius and gradient tokens for body and .panel without raw literals', () => {
+    const afterRoot = GLOBAL.slice(GLOBAL.indexOf('body {'));
+    expect(afterRoot).not.toMatch(/\brgba?\(|\bhsla?\(|\b(radial|linear)-gradient\(/);
+    expect(afterRoot).not.toMatch(/border-radius:\s*\d+px/);
+    expect(GLOBAL).toMatch(/\.panel\s*\{[^}]*border-radius:\s*var\(--scs-radius-panel\)/s);
+    expect(GLOBAL).toMatch(/body\s*\{[^}]*var\(--scs-bg-glow-left\)/s);
+  });
+
+  it('REQ-CON-007 uses only defined tokens and no colour, raw radius, or gradient literals in component stylesheets', () => {
     for (const file of cssFiles(join(SRC, 'app'))) {
       const css = readFileSync(file, 'utf8');
       const name = relative(SRC, file);
       expect(css, name).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
+      expect(css, name).not.toMatch(/border-radius:\s*\d+px|\b(radial|linear)-gradient\(/);
       for (const token of tokensUsed(css))
         expect(tokensDefined.has(token), `${name} uses ${token}`).toBe(true);
     }
@@ -49,5 +61,14 @@ describe('visual identity', () => {
     expect(GLOBAL).toMatch(/@media \(max-width: 900px\)/);
     expect(GLOBAL).toMatch(/@media \(max-width: 560px\)/);
     expect(GLOBAL).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+
+  it('REQ-CON-001 uses the updated engine tagline in index.html and package.json metadata', () => {
+    const indexHtml = readFileSync(join(SRC, 'index.html'), 'utf8');
+    const pkg = JSON.parse(readFileSync(join(SRC, '../package.json'), 'utf8')) as {
+      description?: string;
+    };
+    expect(indexHtml).toMatch(/LiDAR (&|&amp;) Video Perception-to-Signal Engine/);
+    expect(pkg.description).toContain('LiDAR & Video Perception-to-Signal Engine');
   });
 });
