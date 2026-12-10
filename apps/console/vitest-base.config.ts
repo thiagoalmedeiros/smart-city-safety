@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config';
 
-// Extra settings for `ng test` (Angular's Vitest runner): coverage thresholds.
 export default defineConfig({
   test: {
     coverage: {

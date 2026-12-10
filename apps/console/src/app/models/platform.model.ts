@@ -1,5 +1,3 @@
-// The modules of the Smart City Safety LiDAR & Video Perception-to-Signal Engine.
-
 export type PlatformLayer =
   | 'city-model'
   | 'storage'
@@ -19,7 +17,7 @@ export interface PlatformModule {
   name: string;
   summary: string;
   status: ModuleStatus;
-  milestones: string[]; // roadmap milestones that deliver it (kb/roadmap.md)
+  milestones: string[];
 }
 
 export const LAYER_ORDER: readonly { id: PlatformLayer; label: string }[] = [

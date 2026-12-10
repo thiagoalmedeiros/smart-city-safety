@@ -9,7 +9,6 @@ import {
 import { LAYERS, MODES, type AgentPosition, type UrbanGraph } from '../../models/sim.model';
 import { drawScene, fitView, graphBounds, type MapPalette } from './map-render';
 
-// Draws the graph and the agents on a canvas. Colours come from the --scs-* design tokens.
 @Component({
   selector: 'scs-map-canvas',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,7 +54,11 @@ function readPalette(el: HTMLElement): MapPalette {
   return {
     background: token('map-bg'),
     intersection: token('map-intersection'),
-    layers: Object.fromEntries(LAYERS.map((l) => [l, token(`layer-${l}`)])) as MapPalette['layers'],
-    modes: Object.fromEntries(MODES.map((m) => [m, token(`mode-${m}`)])) as MapPalette['modes'],
+    layers: Object.fromEntries(
+      LAYERS.map((layer) => [layer, token(`layer-${layer}`)]),
+    ) as MapPalette['layers'],
+    modes: Object.fromEntries(
+      MODES.map((mode) => [mode, token(`mode-${mode}`)]),
+    ) as MapPalette['modes'],
   };
 }

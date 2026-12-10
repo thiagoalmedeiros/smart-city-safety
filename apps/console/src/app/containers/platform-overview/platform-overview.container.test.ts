@@ -48,16 +48,18 @@ describe('PlatformOverviewContainer', () => {
 
   it('REQ-CON-009 groups modules by layer in platform order with name, summary, status and milestones', async () => {
     const el = await render(SAMPLE);
-    const layers = [...el.querySelectorAll('.layer')].map((s) => text(s.querySelector('h3')));
+    const layers = [...el.querySelectorAll('.layer')].map((section) =>
+      text(section.querySelector('h3')),
+    );
     expect(layers).toEqual(['City model', 'Fusion', 'Operations']);
-    const fusion = [...el.querySelectorAll('scs-module-card')].find((c) =>
-      text(c).includes('Multi-object Kalman fusion'),
+    const fusion = [...el.querySelectorAll('scs-module-card')].find((card) =>
+      text(card).includes('Multi-object Kalman fusion'),
     )!;
     expect(text(fusion.querySelector('.module-summary'))).toBe('Cross-sensor association.');
     expect(text(fusion.querySelector('.module-status'))).toBe('Planned');
     expect(text(fusion.querySelector('.module-milestones'))).toBe('M10 · M11');
-    const ops = [...el.querySelectorAll('scs-module-card')].find((c) =>
-      text(c).includes('Split-view console & WebM export'),
+    const ops = [...el.querySelectorAll('scs-module-card')].find((card) =>
+      text(card).includes('Split-view console & WebM export'),
     )!;
     expect(text(ops.querySelector('.module-status'))).toBe('In progress');
     expect(text(ops.querySelector('.module-milestones'))).toBe('T00 · M17');
@@ -65,9 +67,9 @@ describe('PlatformOverviewContainer', () => {
 
   it('REQ-CON-009 counts the modules per status', async () => {
     const el = await render(SAMPLE);
-    const figures = [...el.querySelectorAll('scs-kpi-card')].map((c) => [
-      text(c.querySelector('.kpi-label')),
-      text(c.querySelector('.kpi-value')),
+    const figures = [...el.querySelectorAll('scs-kpi-card')].map((card) => [
+      text(card.querySelector('.kpi-label')),
+      text(card.querySelector('.kpi-value')),
     ]);
     expect(figures).toEqual([
       ['Modules', '3'],
@@ -79,7 +81,7 @@ describe('PlatformOverviewContainer', () => {
 
   it('REQ-CON-009 renders all 16 modules across the 9 roadmap layers matching kb/roadmap.md', async () => {
     const el = await render();
-    const layers = [...el.querySelectorAll('.layer h3')].map((h) => text(h));
+    const layers = [...el.querySelectorAll('.layer h3')].map((heading) => text(heading));
     expect(layers).toEqual([
       'City model',
       'Storage',
@@ -93,12 +95,14 @@ describe('PlatformOverviewContainer', () => {
     ]);
     const cards = [...el.querySelectorAll('scs-module-card')];
     expect(cards).toHaveLength(16);
-    const live = cards.filter((c) => text(c.querySelector('.module-status')) === 'Live');
-    expect(live.map((c) => text(c.querySelector('.module-name')))).toEqual([
+    const live = cards.filter((card) => text(card.querySelector('.module-status')) === 'Live');
+    expect(live.map((card) => text(card.querySelector('.module-name')))).toEqual([
       'Urban graph',
       'District traffic simulation',
     ]);
-    const planned = cards.filter((c) => text(c.querySelector('.module-status')) === 'Planned');
+    const planned = cards.filter(
+      (card) => text(card.querySelector('.module-status')) === 'Planned',
+    );
     expect(planned).toHaveLength(14);
     expect(text(el.querySelector('.layer-verification'))).toContain(
       'CPU soak benchmarks & Playwright E2E',

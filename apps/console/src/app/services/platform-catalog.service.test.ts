@@ -9,7 +9,7 @@ describe('PlatformCatalogService', () => {
     const service = TestBed.inject(PlatformCatalogService);
     const modules = service.modules();
 
-    expect(LAYER_ORDER.map((l) => l.label)).toEqual([
+    expect(LAYER_ORDER.map((layer) => layer.label)).toEqual([
       'City model',
       'Storage',
       'LiDAR core',
@@ -22,7 +22,7 @@ describe('PlatformCatalogService', () => {
     ]);
 
     expect(modules).toHaveLength(16);
-    expect(modules.map((m) => m.name)).toEqual([
+    expect(modules.map((module) => module.name)).toEqual([
       'Urban graph',
       'District traffic simulation',
       'Octree point-cloud store',
@@ -41,17 +41,16 @@ describe('PlatformCatalogService', () => {
       'CPU soak benchmarks & Playwright E2E',
     ]);
 
-    expect(modules.filter((m) => m.status === 'live').map((m) => m.name)).toEqual([
-      'Urban graph',
-      'District traffic simulation',
-    ]);
-    expect(modules.filter((m) => m.status === 'planned')).toHaveLength(14);
+    expect(
+      modules.filter((module) => module.status === 'live').map((module) => module.name),
+    ).toEqual(['Urban graph', 'District traffic simulation']);
+    expect(modules.filter((module) => module.status === 'planned')).toHaveLength(14);
 
-    const allMilestones = new Set(modules.flatMap((m) => m.milestones));
+    const allMilestones = new Set(modules.flatMap((module) => module.milestones));
     expect(allMilestones.has('T00')).toBe(true);
     expect(allMilestones.has('T01')).toBe(true);
-    for (let i = 1; i <= 18; i++) {
-      expect(allMilestones.has(`M${i}`), `M${i}`).toBe(true);
+    for (let index = 1; index <= 18; index++) {
+      expect(allMilestones.has(`M${index}`), `M${index}`).toBe(true);
     }
   });
 });

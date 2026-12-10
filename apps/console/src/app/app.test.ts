@@ -32,9 +32,9 @@ describe('App shell', () => {
     expect(el.querySelector('.sidebar .brand-sub')?.textContent?.trim()).toBe(
       'LiDAR & Video Perception-to-Signal Engine',
     );
-    const links = [...el.querySelectorAll<HTMLAnchorElement>('.sidebar nav a')].map((a) => [
-      a.textContent?.trim(),
-      a.getAttribute('href'),
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('.sidebar nav a')].map((anchor) => [
+      anchor.textContent?.trim(),
+      anchor.getAttribute('href'),
     ]);
     expect(links).toEqual([
       ['Live map', '/'],
@@ -72,11 +72,15 @@ describe('App shell', () => {
     expect(el.querySelector('.topbar scs-status-badge')?.textContent?.trim()).toBe('Connecting…');
     http
       .match('/api/graph')
-      .forEach((r) => r.flush({ schema: 'urban-graph/1', source: 't', nodes: [], edges: [] }));
-    http.match('/api/state').forEach((r) => r.flush({ tick: 1, agents: [] }));
+      .forEach((request) =>
+        request.flush({ schema: 'urban-graph/1', source: 't', nodes: [], edges: [] }),
+      );
+    http.match('/api/state').forEach((request) => request.flush({ tick: 1, agents: [] }));
     await fixture.whenStable();
     expect(el.querySelector('.topbar scs-status-badge')?.textContent?.trim()).toBe('Live');
-    http.match('/api/summary').forEach((r) => r.flush('down', { status: 503, statusText: 'Down' }));
+    http
+      .match('/api/summary')
+      .forEach((request) => request.flush('down', { status: 503, statusText: 'Down' }));
     await fixture.whenStable();
     expect(el.querySelector('.topbar scs-status-badge')?.textContent?.trim()).toBe('Offline');
   });

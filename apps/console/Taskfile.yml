@@ -1,9 +1,5 @@
 version: '3'
 
-# apps/console: the Smart City Safety operations console (Angular).
-# Runs on its own: `task check` here needs nothing outside this folder.
-# `task dev` serves it with live reload and forwards /api to a sim running on port 8080.
-
 tasks:
   default:
     cmds:

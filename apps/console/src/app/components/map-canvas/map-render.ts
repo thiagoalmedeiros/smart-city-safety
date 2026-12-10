@@ -1,4 +1,3 @@
-// Pure drawing functions for the live map: no Angular, no DOM lookups, easy to test.
 import {
   LAYERS,
   type AgentPosition,
@@ -15,9 +14,9 @@ export interface Bounds {
 }
 
 export interface View {
-  scale: number; // pixels per metre
-  offsetX: number; // screen x of world x = 0
-  offsetY: number; // screen y of world y = 0
+  scale: number;
+  offsetX: number;
+  offsetY: number;
 }
 
 export interface MapPalette {
@@ -27,17 +26,22 @@ export interface MapPalette {
   modes: Record<Mode, string>;
 }
 
-// The subset of CanvasRenderingContext2D the map uses.
 export interface CanvasLike {
   fillStyle: string | CanvasGradient | CanvasPattern;
   strokeStyle: string | CanvasGradient | CanvasPattern;
   lineWidth: number;
-  fillRect(x: number, y: number, w: number, h: number): void;
+  fillRect(horizontalPx: number, verticalPx: number, widthPx: number, heightPx: number): void;
   beginPath(): void;
-  moveTo(x: number, y: number): void;
-  lineTo(x: number, y: number): void;
+  moveTo(horizontalPx: number, verticalPx: number): void;
+  lineTo(horizontalPx: number, verticalPx: number): void;
   stroke(): void;
-  arc(x: number, y: number, r: number, start: number, end: number): void;
+  arc(
+    horizontalPx: number,
+    verticalPx: number,
+    radiusPx: number,
+    startAngle: number,
+    endAngle: number,
+  ): void;
   fill(): void;
   setLineDash(segments: number[]): void;
 }
@@ -53,38 +57,45 @@ const LAYER_STYLE: Record<Layer, { width: number; dash: number[] }> = {
 const AGENT_RADIUS: Record<Mode, number> = { vehicle: 4, bike: 3, pedestrian: 2.5, tram: 6 };
 
 export function graphBounds(graph: UrbanGraph): Bounds {
-  const xs: number[] = [];
-  const ys: number[] = [];
-  for (const n of graph.nodes) {
-    xs.push(n.x);
-    ys.push(n.y);
+  const eastCoords: number[] = [];
+  const northCoords: number[] = [];
+  for (const node of graph.nodes) {
+    eastCoords.push(node.x);
+    northCoords.push(node.y);
   }
-  for (const e of graph.edges) {
-    for (const [x, y] of e.shape) {
-      xs.push(x);
-      ys.push(y);
+  for (const edge of graph.edges) {
+    for (const [eastMeters, northMeters] of edge.shape) {
+      eastCoords.push(eastMeters);
+      northCoords.push(northMeters);
     }
   }
-  if (xs.length === 0) return { minX: -1, maxX: 1, minY: -1, maxY: 1 };
+  if (eastCoords.length === 0) return { minX: -1, maxX: 1, minY: -1, maxY: 1 };
   return {
-    minX: Math.min(...xs),
-    maxX: Math.max(...xs),
-    minY: Math.min(...ys),
-    maxY: Math.max(...ys),
+    minX: Math.min(...eastCoords),
+    maxX: Math.max(...eastCoords),
+    minY: Math.min(...northCoords),
+    maxY: Math.max(...northCoords),
   };
 }
 
-export function fitView(b: Bounds, width: number, height: number, margin = 0.06): View {
-  const w = Math.max(b.maxX - b.minX, 1);
-  const h = Math.max(b.maxY - b.minY, 1);
-  const scale = Math.min((width * (1 - 2 * margin)) / w, (height * (1 - 2 * margin)) / h);
-  const cx = (b.minX + b.maxX) / 2;
-  const cy = (b.minY + b.maxY) / 2;
-  return { scale, offsetX: width / 2 - cx * scale, offsetY: height / 2 + cy * scale };
+export function fitView(bounds: Bounds, width: number, height: number, margin = 0.06): View {
+  const spanEast = Math.max(bounds.maxX - bounds.minX, 1);
+  const spanNorth = Math.max(bounds.maxY - bounds.minY, 1);
+  const scale = Math.min(
+    (width * (1 - 2 * margin)) / spanEast,
+    (height * (1 - 2 * margin)) / spanNorth,
+  );
+  const centerEast = (bounds.minX + bounds.maxX) / 2;
+  const centerNorth = (bounds.minY + bounds.maxY) / 2;
+  return {
+    scale,
+    offsetX: width / 2 - centerEast * scale,
+    offsetY: height / 2 + centerNorth * scale,
+  };
 }
 
-export function toScreen(view: View, x: number, y: number): [number, number] {
-  return [view.offsetX + x * view.scale, view.offsetY - y * view.scale];
+export function toScreen(view: View, eastMeters: number, northMeters: number): [number, number] {
+  return [view.offsetX + eastMeters * view.scale, view.offsetY - northMeters * view.scale];
 }
 
 export function drawScene(
@@ -100,17 +111,17 @@ export function drawScene(
   ctx.fillRect(0, 0, width, height);
 
   for (const layer of LAYERS) {
-    const edges = graph.edges.filter((e) => e.layer === layer);
+    const edges = graph.edges.filter((edge) => edge.layer === layer);
     if (edges.length === 0) continue;
     ctx.strokeStyle = palette.layers[layer];
     ctx.lineWidth = LAYER_STYLE[layer].width;
     ctx.setLineDash(LAYER_STYLE[layer].dash);
     ctx.beginPath();
     for (const edge of edges) {
-      edge.shape.forEach(([x, y], i) => {
-        const [sx, sy] = toScreen(view, x, y);
-        if (i === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
+      edge.shape.forEach(([eastMeters, northMeters], index) => {
+        const [screenX, screenY] = toScreen(view, eastMeters, northMeters);
+        if (index === 0) ctx.moveTo(screenX, screenY);
+        else ctx.lineTo(screenX, screenY);
       });
     }
     ctx.stroke();
@@ -120,15 +131,15 @@ export function drawScene(
   ctx.fillStyle = palette.intersection;
   for (const node of graph.nodes) {
     if (!node.intersection) continue;
-    const [sx, sy] = toScreen(view, node.x, node.y);
-    ctx.fillRect(sx - 2, sy - 2, 4, 4);
+    const [screenX, screenY] = toScreen(view, node.x, node.y);
+    ctx.fillRect(screenX - 2, screenY - 2, 4, 4);
   }
 
   for (const agent of agents) {
-    const [sx, sy] = toScreen(view, agent.x, agent.y);
+    const [screenX, screenY] = toScreen(view, agent.x, agent.y);
     ctx.fillStyle = palette.modes[agent.mode];
     ctx.beginPath();
-    ctx.arc(sx, sy, AGENT_RADIUS[agent.mode], 0, Math.PI * 2);
+    ctx.arc(screenX, screenY, AGENT_RADIUS[agent.mode], 0, Math.PI * 2);
     ctx.fill();
   }
 }

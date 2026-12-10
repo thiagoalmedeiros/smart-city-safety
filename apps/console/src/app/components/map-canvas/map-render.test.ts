@@ -60,14 +60,16 @@ function recorder() {
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 0,
-    fillRect: (x, y, w, h) => calls.push(`fillRect ${ctx.fillStyle} ${x},${y},${w},${h}`),
+    fillRect: (horizontalPx, verticalPx, widthPx, heightPx) =>
+      calls.push(`fillRect ${ctx.fillStyle} ${horizontalPx},${verticalPx},${widthPx},${heightPx}`),
     beginPath: () => calls.push('beginPath'),
-    moveTo: (x, y) => calls.push(`moveTo ${x},${y}`),
-    lineTo: (x, y) => calls.push(`lineTo ${x},${y}`),
+    moveTo: (horizontalPx, verticalPx) => calls.push(`moveTo ${horizontalPx},${verticalPx}`),
+    lineTo: (horizontalPx, verticalPx) => calls.push(`lineTo ${horizontalPx},${verticalPx}`),
     stroke: () => calls.push(`stroke ${ctx.strokeStyle} ${ctx.lineWidth}`),
-    arc: (x, y, r) => calls.push(`arc ${x},${y},${r}`),
+    arc: (horizontalPx, verticalPx, radiusPx) =>
+      calls.push(`arc ${horizontalPx},${verticalPx},${radiusPx}`),
     fill: () => calls.push(`fill ${ctx.fillStyle}`),
-    setLineDash: (d) => calls.push(`dash ${d.join(',')}`),
+    setLineDash: (segments) => calls.push(`dash ${segments.join(',')}`),
   };
   return { ctx, calls };
 }
@@ -85,13 +87,13 @@ describe('map rendering', () => {
 
   it('REQ-CON-004 fits the bounds with a margin, keeps the aspect ratio and puts north up', () => {
     const view = fitView({ minX: -100, maxX: 100, minY: -50, maxY: 50 }, 1000, 1000, 0.1);
-    expect(view.scale).toBeCloseTo(4); // 200 m wide into 800 px (10% margin each side)
+    expect(view.scale).toBeCloseTo(4);
     expect(toScreen(view, 0, 0)).toEqual([500, 500]);
-    const [nx, ny] = toScreen(view, 0, 50); // north edge
-    expect(nx).toBe(500);
-    expect(ny).toBeLessThan(500);
-    const [ex] = toScreen(view, 100, 0);
-    expect(ex).toBeCloseTo(900);
+    const [northEdgeX, northEdgeY] = toScreen(view, 0, 50);
+    expect(northEdgeX).toBe(500);
+    expect(northEdgeY).toBeLessThan(500);
+    const [eastEdgeX] = toScreen(view, 100, 0);
+    expect(eastEdgeX).toBeCloseTo(900);
   });
 
   it('REQ-CON-004 draws the background, every edge by layer, intersections and every agent by mode', () => {
@@ -99,21 +101,23 @@ describe('map rendering', () => {
     const view = fitView(graphBounds(GRAPH), 400, 200, 0);
     drawScene(ctx, view, 400, 200, GRAPH, AGENTS, PALETTE);
     expect(calls[0]).toBe('fillRect BG 0,0,400,200');
-    const strokes = calls.filter((c) => c.startsWith('stroke'));
-    expect(strokes.map((s) => s.split(' ')[1])).toEqual(['ROAD', 'RAIL']); // only layers present, road first
-    const [ix, iy] = toScreen(view, -100, -50); // the one intersection: a 4 px square centred on it
-    expect(calls).toContain(`fillRect INT ${ix - 2},${iy - 2},4,4`);
-    const fills = calls.filter((c) => c.startsWith('fill ')).map((c) => c.split(' ')[1]);
+    const strokes = calls.filter((call) => call.startsWith('stroke'));
+    expect(strokes.map((strokeCall) => strokeCall.split(' ')[1])).toEqual(['ROAD', 'RAIL']);
+    const [intersectionX, intersectionY] = toScreen(view, -100, -50);
+    expect(calls).toContain(`fillRect INT ${intersectionX - 2},${intersectionY - 2},4,4`);
+    const fills = calls
+      .filter((call) => call.startsWith('fill '))
+      .map((call) => call.split(' ')[1]);
     expect(fills).toEqual(['VEH', 'PED']);
-    const agentArcs = calls.filter((c) => c.startsWith('arc'));
+    const agentArcs = calls.filter((call) => call.startsWith('arc'));
     expect(agentArcs[0]).toBe(`arc ${toScreen(view, 0, 0).join(',')},4`);
   });
 
   it('REQ-CON-004 dashes crosswalks and rail and resets the dash for other layers', () => {
     const { ctx, calls } = recorder();
     drawScene(ctx, fitView(graphBounds(GRAPH), 100, 100, 0), 100, 100, GRAPH, [], PALETTE);
-    const dashes = calls.filter((c) => c.startsWith('dash'));
-    expect(dashes[0]).toBe('dash '); // road: solid
-    expect(dashes[1]).toBe('dash 8,5'); // rail: dashed
+    const dashes = calls.filter((call) => call.startsWith('dash'));
+    expect(dashes[0]).toBe('dash ');
+    expect(dashes[1]).toBe('dash 8,5');
   });
 });

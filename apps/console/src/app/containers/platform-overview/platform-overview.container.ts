@@ -24,7 +24,6 @@ interface LayerGroup {
   modules: ModuleCardView[];
 }
 
-// Every module of the LiDAR & Video Perception-to-Signal Engine, grouped by layer, with a status summary.
 @Component({
   selector: 'scs-platform-overview',
   imports: [KpiCardComponent, ModuleCardComponent],
@@ -39,14 +38,14 @@ export class PlatformOverviewContainer {
     return LAYER_ORDER.map(({ id, label }) => ({
       id,
       label,
-      modules: modules.filter((m) => m.layer === id).map(toView),
-    })).filter((g) => g.modules.length > 0);
+      modules: modules.filter((module) => module.layer === id).map(toView),
+    })).filter((group) => group.modules.length > 0);
   });
 
   protected readonly figures = computed(() => {
     const modules = this.catalog.modules();
     const count = (status: ModuleStatus) =>
-      String(modules.filter((m) => m.status === status).length);
+      String(modules.filter((module) => module.status === status).length);
     return [
       { label: 'Modules', value: String(modules.length) },
       { label: 'Live', value: count('live') },
@@ -56,12 +55,12 @@ export class PlatformOverviewContainer {
   });
 }
 
-function toView(m: PlatformModule): ModuleCardView {
+function toView(module: PlatformModule): ModuleCardView {
   return {
-    name: m.name,
-    summary: m.summary,
-    statusLabel: STATUS[m.status].label,
-    tone: STATUS[m.status].tone,
-    milestones: m.milestones.join(' · '),
+    name: module.name,
+    summary: module.summary,
+    statusLabel: STATUS[module.status].label,
+    tone: STATUS[module.status].tone,
+    milestones: module.milestones.join(' · '),
   };
 }
