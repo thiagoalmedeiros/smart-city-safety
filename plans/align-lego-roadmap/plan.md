@@ -174,10 +174,10 @@
 
 | # | Item | File/Area | Status |
 | --- | ---- | --------- | ------ |
-| 1 | Wire `@scs/osm-graph` in `services/sim/package.json` & lockfile, add `src/index.ts` & `"exports"` | `services/sim/` | ⬜ |
-| 2 | Delegate `loadGraph()` validation to `@scs/osm-graph` (`graph.ts`) | `services/sim/src/graph.ts` | ⬜ |
-| 3 | Fix reachable-component routing (`simulation.ts`), `server.ts`, `cli.ts` (`db.close`, `realpathSync`) | `services/sim/src/` | ⬜ |
-| 4 | Update `services/sim/Taskfile.yml`, root `Taskfile.yml`, and `infra/sim/Dockerfile` | Root & `infra/` | ⬜ |
+| 1 | Wire `@scs/osm-graph` in `services/sim/package.json` & lockfile, add `src/index.ts` & `"exports"` | `services/sim/` | ✅ |
+| 2 | Delegate `loadGraph()` validation to `@scs/osm-graph` (`graph.ts`) | `services/sim/src/graph.ts` | ✅ |
+| 3 | Fix reachable-component routing (`simulation.ts`), `server.ts`, `cli.ts` (`db.close`, `realpathSync`) | `services/sim/src/` | ✅ |
+| 4 | Update `services/sim/Taskfile.yml`, root `Taskfile.yml`, and `infra/sim/Dockerfile` | Root & `infra/` | ✅ |
 
 **Build steps (red-implement-green):** Red — add `REQ-SIM-*` tests for `@scs/osm-graph` validation delegation (dual-layer IDs, `Infinity`, null entries, duplicate `edge.id`, missing `road`), disconnected-network reachable routing, dot-leaf `staticFile()`, `/api/*` 404, `db.close()` on error, and `bin` symlink → Implement items 1–4 → Green — `task sim:check` and `task infra:check` pass.
 **Verify:** `task osm-graph:build && cd services/sim && task clean && task check` + `task infra:check` + Node ESM import check.

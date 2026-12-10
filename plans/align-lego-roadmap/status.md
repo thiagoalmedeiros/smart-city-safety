@@ -5,7 +5,7 @@
 - Spec: spec.md (AC-1 … AC-10)
 - Plan: plan.md — approved by user at 2026-12-10
 - Current stage: build
-- HEAD: c2a220b
+- HEAD: 255a308
 
 ## Gates
 
@@ -26,6 +26,7 @@
 - 2026-12-10 — batch-2 — pass — @scs/osm-graph ESM module + parser/topology/CLI hardening (1108a04); 58/58 tests, coverage >=94.44%.
 - 2026-12-10 — batch-4 — pass — @scs/req-trace ESM module + multiline scanner/CLI hardening (6497fab); 12/12 tests, trace OK (132 tests).
 - 2026-12-10 — batch-3 — pass — apps/console roadmap alignment + boundary/UI hardening (fd91fdd); 31+13 tests, ng build OK.
+- 2026-12-10 — batch-5 — pass — @scs/sim composed with @scs/osm-graph + routing/server/CLI/Dockerfile hardening (255a308); 42/42 tests, task trace OK (161 tests).
 
 ## Skipped
 
