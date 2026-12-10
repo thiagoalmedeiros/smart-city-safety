@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // req-trace --requirements <dir> --tests <dir>[,<dir>...]
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { checkTrace } from './check.ts';
 import { readRequirements } from './requirements.ts';
@@ -39,14 +40,23 @@ function parseArgs(argv: string[]): { requirements: string; tests: string[] } | 
   const requirements = values.get('--requirements');
   const tests = values.get('--tests');
   if (requirements === undefined || tests === undefined) return null;
-  return { requirements, tests: tests.split(',').filter((d) => d !== '') };
+  const testDirs = tests.split(',').filter((d) => d !== '');
+  if (requirements === '' || testDirs.length === 0) return null;
+  return { requirements, tests: testDirs };
 }
 
 /* v8 ignore start -- program entry, covered by the "runs as a program" test in a child process */
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  process.exitCode = main(process.argv.slice(2), {
-    stdout: (text) => process.stdout.write(text),
-    stderr: (text) => process.stderr.write(text),
-  });
+const entry = process.argv[1];
+if (entry) {
+  try {
+    if (import.meta.url === pathToFileURL(realpathSync(entry)).href) {
+      process.exitCode = main(process.argv.slice(2), {
+        stdout: (text) => process.stdout.write(text),
+        stderr: (text) => process.stderr.write(text),
+      });
+    }
+  } catch {
+    // Ignore non-file entrypoints
+  }
 }
 /* v8 ignore stop */

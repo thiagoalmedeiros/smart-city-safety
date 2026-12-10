@@ -40,6 +40,12 @@ tasks:
     cmds:
       - npm test -- {{.CLI_ARGS}}
 
+  typecheck:
+    desc: Type-check sources and tests
+    deps: [install]
+    cmds:
+      - npm run typecheck
+
   format:
     desc: Format the code with Prettier
     deps: [install]
