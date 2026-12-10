@@ -1,4 +1,3 @@
-// Turns OSM way tags into urban layers and road attributes.
 import type { Tags } from './osm.ts';
 
 export type Layer = 'road' | 'bike' | 'crosswalk' | 'sidewalk' | 'rail';

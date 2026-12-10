@@ -100,13 +100,13 @@ describe('roadAttributes', () => {
   });
 
   it('REQ-OSM-007 uses lanes:forward and lanes:backward when present', () => {
-    const r = roadAttributes({
+    const attributes = roadAttributes({
       highway: 'primary',
       lanes: '5',
       'lanes:forward': '3',
       'lanes:backward': '2',
     });
-    expect(r.lanes).toEqual({ forward: 3, backward: 2 });
+    expect(attributes.lanes).toEqual({ forward: 3, backward: 2 });
   });
 
   it('REQ-OSM-007 handles lone directional lane tags and keeps closed one-way directions at 0', () => {

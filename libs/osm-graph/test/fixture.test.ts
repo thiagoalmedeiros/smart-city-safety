@@ -25,15 +25,15 @@ describe('corridor fixture', () => {
   });
 
   it('REQ-OSM-014 has multi-lane roads, one-way streets both ways and painted bike lanes', () => {
-    const roads = graph.edges.filter((e) => e.road !== null).map((e) => e.road!);
-    expect(roads.some((r) => r.lanes.forward + r.lanes.backward >= 4)).toBe(true);
-    expect(roads.some((r) => r.oneway === 1)).toBe(true);
-    expect(roads.some((r) => r.oneway === -1)).toBe(true);
-    expect(roads.some((r) => r.bikeLane.forward && r.bikeLane.backward)).toBe(true);
+    const roads = graph.edges.filter((edge) => edge.road !== null).map((edge) => edge.road!);
+    expect(roads.some((road) => road.lanes.forward + road.lanes.backward >= 4)).toBe(true);
+    expect(roads.some((road) => road.oneway === 1)).toBe(true);
+    expect(roads.some((road) => road.oneway === -1)).toBe(true);
+    expect(roads.some((road) => road.bikeLane.forward && road.bikeLane.backward)).toBe(true);
   });
 
   it('REQ-OSM-014 has crosswalks at every intersection and a tram level crossing', () => {
-    expect(graph.nodes.filter((n) => n.crossing).length).toBeGreaterThanOrEqual(12);
-    expect(graph.nodes.filter((n) => n.levelCrossing)).toHaveLength(1);
+    expect(graph.nodes.filter((node) => node.crossing).length).toBeGreaterThanOrEqual(12);
+    expect(graph.nodes.filter((node) => node.levelCrossing)).toHaveLength(1);
   });
 });

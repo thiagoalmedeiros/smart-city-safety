@@ -1,4 +1,3 @@
-// Builds the urban-graph/1 contract from an OSM document.
 import {
   classifyWay,
   LAYERS,
@@ -61,24 +60,27 @@ interface LayeredWay {
   nodes: OsmNode[];
 }
 
-export function buildUrbanGraph(doc: OsmDocument, options: BuildOptions): UrbanGraph {
+export function buildUrbanGraph(osmDocument: OsmDocument, options: BuildOptions): UrbanGraph {
   const warnings: string[] = [];
-  const ways = resolveWays(doc, warnings);
+  const ways = resolveWays(osmDocument, warnings);
   const splitIds = findSplitNodes(ways);
   const bbox = boundingBox(ways);
   const origin = { lat: (bbox.minLat + bbox.maxLat) / 2, lon: (bbox.minLon + bbox.maxLon) / 2 };
-  const toXY = equirectangular(origin.lat, origin.lon);
+  const projectToMeters = equirectangular(origin.lat, origin.lon);
 
   const edges: GraphEdge[] = [];
   for (const { way, layers, nodes } of ways) {
     const multiLayer = layers.length > 1;
     for (const layer of layers) {
-      edges.push(...splitWay(way, layer, nodes, splitIds, toXY, multiLayer));
+      edges.push(...splitWay(way, layer, nodes, splitIds, projectToMeters, multiLayer));
     }
   }
 
-  const nodes = graphNodes(doc, edges, toXY);
-  const edgesByLayer = Object.fromEntries(LAYERS.map((l) => [l, 0])) as Record<Layer, number>;
+  const nodes = graphNodes(osmDocument, edges, projectToMeters);
+  const edgesByLayer = Object.fromEntries(LAYERS.map((layer) => [layer, 0])) as Record<
+    Layer,
+    number
+  >;
   for (const edge of edges) edgesByLayer[edge.layer]++;
 
   return {
@@ -91,24 +93,23 @@ export function buildUrbanGraph(doc: OsmDocument, options: BuildOptions): UrbanG
     stats: {
       nodes: nodes.length,
       edges: edges.length,
-      intersections: nodes.filter((n) => n.intersection).length,
+      intersections: nodes.filter((node) => node.intersection).length,
       edgesByLayer,
     },
     warnings,
   };
 }
 
-// Classified ways with their known nodes, sorted by way id; missing references become warnings.
-function resolveWays(doc: OsmDocument, warnings: string[]): LayeredWay[] {
+function resolveWays(osmDocument: OsmDocument, warnings: string[]): LayeredWay[] {
   const result: LayeredWay[] = [];
-  const sorted = [...doc.ways].sort((a, b) => compareIds(a.id, b.id));
-  for (const way of sorted) {
+  const sortedWays = [...osmDocument.ways].sort((first, second) => compareIds(first.id, second.id));
+  for (const way of sortedWays) {
     const layers = classifyWay(way.tags);
     if (layers.length === 0) continue;
     const nodes: OsmNode[] = [];
-    for (const ref of way.nodeRefs) {
-      const node = doc.nodes.get(ref);
-      if (node === undefined) warnings.push(`way ${way.id} refers to missing node ${ref}`);
+    for (const nodeRef of way.nodeRefs) {
+      const node = osmDocument.nodes.get(nodeRef);
+      if (node === undefined) warnings.push(`way ${way.id} refers to missing node ${nodeRef}`);
       else nodes.push(node);
     }
     if (nodes.length < 2) {
@@ -120,17 +121,20 @@ function resolveWays(doc: OsmDocument, warnings: string[]): LayeredWay[] {
   return result;
 }
 
-// Way ends, nodes used by more than one way, and nodes repeated inside one way.
 function findSplitNodes(ways: LayeredWay[]): Set<string> {
-  const uses = new Map<string, number>();
-  const split = new Set<string>();
+  const nodeUsageCounts = new Map<string, number>();
+  const splitNodeIds = new Set<string>();
   for (const { nodes } of ways) {
-    split.add(nodes[0]!.id);
-    split.add(nodes[nodes.length - 1]!.id);
-    for (const node of nodes) uses.set(node.id, (uses.get(node.id) ?? 0) + 1);
+    splitNodeIds.add(nodes[0]!.id);
+    splitNodeIds.add(nodes[nodes.length - 1]!.id);
+    for (const node of nodes) {
+      nodeUsageCounts.set(node.id, (nodeUsageCounts.get(node.id) ?? 0) + 1);
+    }
   }
-  for (const [id, count] of uses) if (count > 1) split.add(id);
-  return split;
+  for (const [nodeId, count] of nodeUsageCounts) {
+    if (count > 1) splitNodeIds.add(nodeId);
+  }
+  return splitNodeIds;
 }
 
 function splitWay(
@@ -138,61 +142,68 @@ function splitWay(
   layer: Layer,
   nodes: OsmNode[],
   splitIds: Set<string>,
-  toXY: ToXY,
+  projectToMeters: ToXY,
   multiLayer: boolean,
 ): GraphEdge[] {
   const edges: GraphEdge[] = [];
   const road = layer === 'road' ? roadAttributes(way.tags) : null;
-  let piece: OsmNode[] = [nodes[0]!];
-  for (let i = 1; i < nodes.length; i++) {
-    const node = nodes[i]!;
-    piece.push(node);
-    if (splitIds.has(node.id) || i === nodes.length - 1) {
+  let segmentNodes: OsmNode[] = [nodes[0]!];
+  for (let index = 1; index < nodes.length; index++) {
+    const node = nodes[index]!;
+    segmentNodes.push(node);
+    if (splitIds.has(node.id) || index === nodes.length - 1) {
       edges.push({
         id: multiLayer ? `w${way.id}:${layer}:${edges.length}` : `w${way.id}:${edges.length}`,
         wayId: way.id,
         layer,
-        from: piece[0]!.id,
+        from: segmentNodes[0]!.id,
         to: node.id,
-        nodes: piece.map((n) => n.id),
-        shape: piece.map((n) => roundXY(toXY(n.lat, n.lon))),
-        lengthM: round(pathLength(piece), 3),
+        nodes: segmentNodes.map((segmentNode) => segmentNode.id),
+        shape: segmentNodes.map((segmentNode) =>
+          roundCoordinates(projectToMeters(segmentNode.lat, segmentNode.lon)),
+        ),
+        lengthM: roundValue(pathLength(segmentNodes), 3),
         name: way.tags.name ?? null,
         road,
       });
-      piece = [node];
+      segmentNodes = [node];
     }
   }
   return edges;
 }
 
-function graphNodes(doc: OsmDocument, edges: GraphEdge[], toXY: ToXY): GraphNode[] {
-  const roadEnds = new Map<string, number>();
-  const roadWays = new Map<string, Set<string>>();
-  const layersAt = new Map<string, Set<Layer>>();
+function graphNodes(
+  osmDocument: OsmDocument,
+  edges: GraphEdge[],
+  projectToMeters: ToXY,
+): GraphNode[] {
+  const roadEndCounts = new Map<string, number>();
+  const roadWaysByNode = new Map<string, Set<string>>();
+  const layersByNode = new Map<string, Set<Layer>>();
   for (const edge of edges) {
-    for (const id of [edge.from, edge.to]) {
-      if (!layersAt.has(id)) layersAt.set(id, new Set());
-      layersAt.get(id)!.add(edge.layer);
+    for (const endpointId of [edge.from, edge.to]) {
+      if (!layersByNode.has(endpointId)) layersByNode.set(endpointId, new Set());
+      layersByNode.get(endpointId)!.add(edge.layer);
       if (edge.layer !== 'road') continue;
-      roadEnds.set(id, (roadEnds.get(id) ?? 0) + 1);
-      if (!roadWays.has(id)) roadWays.set(id, new Set());
-      roadWays.get(id)!.add(edge.wayId);
+      roadEndCounts.set(endpointId, (roadEndCounts.get(endpointId) ?? 0) + 1);
+      if (!roadWaysByNode.has(endpointId)) roadWaysByNode.set(endpointId, new Set());
+      roadWaysByNode.get(endpointId)!.add(edge.wayId);
     }
   }
 
-  const ids = [...layersAt.keys()].sort(compareIds);
-  return ids.map((id) => {
-    const osm = doc.nodes.get(id)!;
-    const layers = layersAt.get(id)!;
-    const [x, y] = roundXY(toXY(osm.lat, osm.lon));
+  const sortedNodeIds = [...layersByNode.keys()].sort(compareIds);
+  return sortedNodeIds.map((nodeId) => {
+    const osmNode = osmDocument.nodes.get(nodeId)!;
+    const layers = layersByNode.get(nodeId)!;
+    const [eastMeters, northMeters] = roundCoordinates(projectToMeters(osmNode.lat, osmNode.lon));
     return {
-      id,
-      lat: osm.lat,
-      lon: osm.lon,
-      x,
-      y,
-      intersection: (roadWays.get(id)?.size ?? 0) >= 2 || (roadEnds.get(id) ?? 0) >= 3,
+      id: nodeId,
+      lat: osmNode.lat,
+      lon: osmNode.lon,
+      x: eastMeters,
+      y: northMeters,
+      intersection:
+        (roadWaysByNode.get(nodeId)?.size ?? 0) >= 2 || (roadEndCounts.get(nodeId) ?? 0) >= 3,
       crossing: layers.has('road') && layers.has('crosswalk'),
       levelCrossing: layers.has('road') && layers.has('rail'),
     };
@@ -205,11 +216,11 @@ function boundingBox(ways: LayeredWay[]): UrbanGraph['bbox'] {
   let maxLat = -Infinity;
   let maxLon = -Infinity;
   for (const { nodes } of ways) {
-    for (const n of nodes) {
-      minLat = Math.min(minLat, n.lat);
-      minLon = Math.min(minLon, n.lon);
-      maxLat = Math.max(maxLat, n.lat);
-      maxLon = Math.max(maxLon, n.lon);
+    for (const node of nodes) {
+      minLat = Math.min(minLat, node.lat);
+      minLon = Math.min(minLon, node.lon);
+      maxLat = Math.max(maxLat, node.lat);
+      maxLon = Math.max(maxLon, node.lon);
     }
   }
   if (minLat === Infinity) return { minLat: 0, minLon: 0, maxLat: 0, maxLon: 0 };
@@ -217,24 +228,26 @@ function boundingBox(ways: LayeredWay[]): UrbanGraph['bbox'] {
 }
 
 function pathLength(nodes: OsmNode[]): number {
-  let total = 0;
-  for (let i = 1; i < nodes.length; i++) {
-    const a = nodes[i - 1]!;
-    const b = nodes[i]!;
-    total += haversineM(a.lat, a.lon, b.lat, b.lon);
+  let totalMeters = 0;
+  for (let index = 1; index < nodes.length; index++) {
+    const previousNode = nodes[index - 1]!;
+    const currentNode = nodes[index]!;
+    totalMeters += haversineM(previousNode.lat, previousNode.lon, currentNode.lat, currentNode.lon);
   }
-  return total;
+  return totalMeters;
 }
 
-function compareIds(a: string, b: string): number {
-  return Number(a) - Number(b) || (a < b ? -1 : a > b ? 1 : 0);
+function compareIds(firstId: string, secondId: string): number {
+  return (
+    Number(firstId) - Number(secondId) || (firstId < secondId ? -1 : firstId > secondId ? 1 : 0)
+  );
 }
 
-function roundXY([x, y]: [number, number]): [number, number] {
-  return [round(x, 3), round(y, 3)];
+function roundCoordinates([eastMeters, northMeters]: [number, number]): [number, number] {
+  return [roundValue(eastMeters, 3), roundValue(northMeters, 3)];
 }
 
-function round(value: number, digits: number): number {
-  const f = 10 ** digits;
-  return Math.round(value * f) / f;
+function roundValue(value: number, digits: number): number {
+  const scaleFactor = 10 ** digits;
+  return Math.round(value * scaleFactor) / scaleFactor;
 }

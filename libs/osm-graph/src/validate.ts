@@ -1,10 +1,8 @@
-// Validates urban-graph/1 JSON documents against the structural contract.
 import { LAYERS } from './classify.ts';
 import { SCHEMA, type UrbanGraph } from './graph.ts';
 
 const VALID_LAYERS = new Set<string>(LAYERS);
 
-/** Validates that an unknown value conforms to the structural `urban-graph/1` contract. */
 export function validateUrbanGraph(value: unknown): UrbanGraph {
   if (!isRecord(value)) throw new Error('graph is not an object');
   if (value.schema !== SCHEMA) {
@@ -23,46 +21,50 @@ export function validateUrbanGraph(value: unknown): UrbanGraph {
   return value as unknown as UrbanGraph;
 }
 
-function validateNode(raw: unknown, nodeIds: Set<string>): void {
-  if (!isRecord(raw)) throw new Error('graph node must be an object');
-  if (typeof raw.id !== 'string' || raw.id === '') {
+function validateNode(rawNode: unknown, nodeIds: Set<string>): void {
+  if (!isRecord(rawNode)) throw new Error('graph node must be an object');
+  if (typeof rawNode.id !== 'string' || rawNode.id === '') {
     throw new Error('graph node has a missing id');
   }
-  if (nodeIds.has(raw.id)) throw new Error(`duplicate node id ${raw.id}`);
-  nodeIds.add(raw.id);
+  if (nodeIds.has(rawNode.id)) throw new Error(`duplicate node id ${rawNode.id}`);
+  nodeIds.add(rawNode.id);
 
   if (
-    typeof raw.x !== 'number' ||
-    !Number.isFinite(raw.x) ||
-    typeof raw.y !== 'number' ||
-    !Number.isFinite(raw.y)
+    typeof rawNode.x !== 'number' ||
+    !Number.isFinite(rawNode.x) ||
+    typeof rawNode.y !== 'number' ||
+    !Number.isFinite(rawNode.y)
   ) {
-    throw new Error(`node ${raw.id} has a bad coordinate`);
+    throw new Error(`node ${rawNode.id} has a bad coordinate`);
   }
 }
 
-function validateEdge(raw: unknown, nodeIds: Set<string>, edgeIds: Set<string>): void {
-  if (!isRecord(raw)) throw new Error('graph edge must be an object');
-  if (typeof raw.id !== 'string' || raw.id === '') {
+function validateEdge(rawEdge: unknown, nodeIds: Set<string>, edgeIds: Set<string>): void {
+  if (!isRecord(rawEdge)) throw new Error('graph edge must be an object');
+  if (typeof rawEdge.id !== 'string' || rawEdge.id === '') {
     throw new Error('graph edge has a missing id');
   }
-  if (edgeIds.has(raw.id)) throw new Error(`duplicate edge id ${raw.id}`);
-  edgeIds.add(raw.id);
+  if (edgeIds.has(rawEdge.id)) throw new Error(`duplicate edge id ${rawEdge.id}`);
+  edgeIds.add(rawEdge.id);
 
-  if (typeof raw.layer !== 'string' || !VALID_LAYERS.has(raw.layer)) {
-    throw new Error(`edge ${raw.id} has unknown layer ${String(raw.layer)}`);
+  if (typeof rawEdge.layer !== 'string' || !VALID_LAYERS.has(rawEdge.layer)) {
+    throw new Error(`edge ${rawEdge.id} has unknown layer ${String(rawEdge.layer)}`);
   }
-  for (const end of [raw.from, raw.to]) {
-    if (typeof end !== 'string' || !nodeIds.has(end)) {
-      throw new Error(`edge ${raw.id} points to unknown node ${String(end)}`);
+  for (const endpointId of [rawEdge.from, rawEdge.to]) {
+    if (typeof endpointId !== 'string' || !nodeIds.has(endpointId)) {
+      throw new Error(`edge ${rawEdge.id} points to unknown node ${String(endpointId)}`);
     }
   }
-  if (typeof raw.lengthM !== 'number' || !Number.isFinite(raw.lengthM) || raw.lengthM < 0) {
-    throw new Error(`edge ${raw.id} has a bad length`);
+  if (
+    typeof rawEdge.lengthM !== 'number' ||
+    !Number.isFinite(rawEdge.lengthM) ||
+    rawEdge.lengthM < 0
+  ) {
+    throw new Error(`edge ${rawEdge.id} has a bad length`);
   }
-  if (!isValidShape(raw.shape)) throw new Error(`edge ${raw.id} has a bad shape`);
-  if (raw.layer === 'road' && !isRecord(raw.road)) {
-    throw new Error(`road edge ${raw.id} is missing road attributes`);
+  if (!isValidShape(rawEdge.shape)) throw new Error(`edge ${rawEdge.id} has a bad shape`);
+  if (rawEdge.layer === 'road' && !isRecord(rawEdge.road)) {
+    throw new Error(`road edge ${rawEdge.id} is missing road attributes`);
   }
 }
 
@@ -71,13 +73,13 @@ function isValidShape(shape: unknown): boolean {
     Array.isArray(shape) &&
     shape.length >= 2 &&
     shape.every(
-      (p) =>
-        Array.isArray(p) &&
-        p.length >= 2 &&
-        typeof p[0] === 'number' &&
-        Number.isFinite(p[0]) &&
-        typeof p[1] === 'number' &&
-        Number.isFinite(p[1]),
+      (point) =>
+        Array.isArray(point) &&
+        point.length >= 2 &&
+        typeof point[0] === 'number' &&
+        Number.isFinite(point[0]) &&
+        typeof point[1] === 'number' &&
+        Number.isFinite(point[1]),
     )
   );
 }
