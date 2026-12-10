@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,15 +56,24 @@ describe('req-trace command line', () => {
     }
   });
 
+  it('REQ-TRC-004 rejects empty --tests arguments such as "" or ","', () => {
+    const root = project(`${IT}('REQ-ABC-001 works', () => {});\n`);
+    for (const badTests of ['', ',', ',,']) {
+      const r = capture(['--requirements', join(root, 'reqs'), '--tests', badTests]);
+      expect(r.code, JSON.stringify(badTests)).toBe(1);
+      expect(r.err).toMatch(/usage: req-trace/);
+    }
+  });
+
   it('REQ-TRC-004 runs as a program and sets its exit code', () => {
     const root = project(`${IT}('REQ-ABC-001 works', () => {});\n`);
-    const run = (tests: string) =>
+    const run = (tests: string, entry = CLI) =>
       execFileSync(
         process.execPath,
         [
           '--experimental-strip-types',
           '--disable-warning=ExperimentalWarning',
-          CLI,
+          entry,
           '--requirements',
           join(root, 'reqs'),
           '--tests',
@@ -74,5 +83,25 @@ describe('req-trace command line', () => {
       );
     expect(run(join(root, 'b'))).toMatch(/OK/);
     expect(() => run(join(root, 'missing'))).toThrow(/Command failed/);
+  });
+
+  it('REQ-TRC-004 resolves symlinks via realpathSync when invoked through a bin symlink', () => {
+    const root = project(`${IT}('REQ-ABC-001 works', () => {});\n`);
+    const link = join(root, 'req-trace-bin.ts');
+    symlinkSync(CLI, link);
+    const out = execFileSync(
+      process.execPath,
+      [
+        '--experimental-strip-types',
+        '--disable-warning=ExperimentalWarning',
+        link,
+        '--requirements',
+        join(root, 'reqs'),
+        '--tests',
+        join(root, 'b'),
+      ],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    expect(out).toMatch(/OK: 1 requirements, 1 tests/);
   });
 });
