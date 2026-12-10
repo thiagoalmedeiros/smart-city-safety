@@ -4,14 +4,14 @@
 - Branch: feat/align-lego-roadmap (base: origin/main)
 - Spec: spec.md (AC-1 … AC-10)
 - Plan: plan.md — approved by user at 2026-12-10
-- Current stage: build
-- HEAD: 255a308
+- Current stage: review
+- HEAD: 85026f7
 
 ## Gates
 
 | Gate | Loops | Last result | Commit | Report |
 | --- | --- | --- | --- | --- |
-| Build (combined verify) | 0/3 | — | — | — |
+| Build (combined verify) | 1/3 | pass | 85026f7 | task check + sim:demo:headless + 3 ESM checks OK |
 | Review | 0/3 | — | — | — |
 | Security | 0/3 | — | — | — |
 | QA | 0/3 | — | — | — |
@@ -27,6 +27,7 @@
 - 2026-12-10 — batch-4 — pass — @scs/req-trace ESM module + multiline scanner/CLI hardening (6497fab); 12/12 tests, trace OK (132 tests).
 - 2026-12-10 — batch-3 — pass — apps/console roadmap alignment + boundary/UI hardening (fd91fdd); 31+13 tests, ng build OK.
 - 2026-12-10 — batch-5 — pass — @scs/sim composed with @scs/osm-graph + routing/server/CLI/Dockerfile hardening (255a308); 42/42 tests, task trace OK (161 tests).
+- 2026-12-10 — batch-6 — pass — Prettier fix on validate.test.ts + kb/tdd-log.md cycles 23-26 (85026f7); root task check (42 reqs, 161 tests), task sim:demo:headless, and 3 ESM import checks all pass.
 
 ## Skipped
 

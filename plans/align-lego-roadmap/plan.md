@@ -189,9 +189,9 @@
 
 | # | Item | File/Area | Status |
 | --- | ---- | --------- | ------ |
-| 1 | Refresh `services/sim/fixtures/corridor.graph.json` (`task sample`) if changed | `services/sim/fixtures/` | ⬜ |
-| 2 | Record alignment TDD cycles in `kb/tdd-log.md` | `kb/tdd-log.md` | ⬜ |
-| 3 | Run global verify `task check && task sim:demo:headless` | Repo root | ⬜ |
+| 1 | Refresh `services/sim/fixtures/corridor.graph.json` (`task sample`) if changed | `services/sim/fixtures/` | ✅ |
+| 2 | Record alignment TDD cycles in `kb/tdd-log.md` | `kb/tdd-log.md` | ✅ |
+| 3 | Run global verify `task check && task sim:demo:headless` | Repo root | ✅ |
 
 **Build steps (implement-verify — final integration & traceability):** Refresh sample & update `kb/tdd-log.md` → Run `task check && task sim:demo:headless` → Confirm 0 errors, all requirements traced, and clean `git status`.
 **Verify:** `task check && task sim:demo:headless` exits 0.
