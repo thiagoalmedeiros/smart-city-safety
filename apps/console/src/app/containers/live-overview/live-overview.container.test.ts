@@ -68,5 +68,14 @@ describe('LiveOverviewContainer', () => {
     const el = await render(null);
     expect(Object.values(figures(el))).toEqual(['—', '—', '—', '—']);
     expect(el.querySelectorAll('.legend-item')).toHaveLength(0);
+    expect(el.querySelector('.hero-text')?.textContent).toContain('twelve intersections');
+    expect(el.querySelector('.hero-text')?.textContent).not.toMatch(/signalised/i);
+  });
+
+  it('REQ-CON-001 describes district intersections accurately without claiming live signal controllers', async () => {
+    const el = await render(null);
+    const heroText = el.querySelector('.hero-text')?.textContent ?? '';
+    expect(heroText).toContain('twelve intersections');
+    expect(heroText).not.toMatch(/signalised|signalized/i);
   });
 });

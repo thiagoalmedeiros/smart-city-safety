@@ -96,6 +96,28 @@ describe('SimApiService', () => {
     expect(pending(http, '/api/graph')).toHaveLength(0);
   });
 
+  it('REQ-CON-003 exposes readonly signals and keeps status out of live while graph is null', () => {
+    const { service, http } = setup();
+    expect('set' in service.graph).toBe(false);
+    expect('set' in service.state).toBe(false);
+    expect('set' in service.summary).toBe(false);
+    expect('set' in service.status).toBe(false);
+    http.expectOne('/api/state').flush(STATE);
+    http.expectOne('/api/summary').flush(SUMMARY);
+    expect(service.graph()).toBeNull();
+    expect(service.status()).toBe('connecting');
+    http.expectOne('/api/graph').error(new ProgressEvent('error'));
+    expect(service.status()).toBe('offline');
+    vi.advanceTimersByTime(100);
+    http.expectOne('/api/state').flush(STATE);
+    expect(service.status()).toBe('offline');
+    vi.advanceTimersByTime(900);
+    http.expectOne('/api/graph').flush(GRAPH);
+    expect(service.status()).toBe('live');
+    pending(http, '/api/state').forEach((r) => r.flush(STATE));
+    pending(http, '/api/summary').forEach((r) => r.flush(SUMMARY));
+  });
+
   it('REQ-CON-003 stops polling when the app is destroyed', () => {
     const { http } = setup();
     http.match(() => true).forEach((r) => r.flush({}));

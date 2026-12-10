@@ -24,7 +24,7 @@ interface LayerGroup {
   modules: ModuleCardView[];
 }
 
-// Every module of the unified platform, grouped by layer, with a status summary.
+// Every module of the LiDAR & Video Perception-to-Signal Engine, grouped by layer, with a status summary.
 @Component({
   selector: 'scs-platform-overview',
   imports: [KpiCardComponent, ModuleCardComponent],

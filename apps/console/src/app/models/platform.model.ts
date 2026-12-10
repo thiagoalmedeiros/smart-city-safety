@@ -1,15 +1,15 @@
-// The modules of the unified Smart City Safety platform, as shown on the Platform page.
+// The modules of the Smart City Safety LiDAR & Video Perception-to-Signal Engine.
 
 export type PlatformLayer =
   | 'city-model'
-  | 'sensing'
-  | 'perception'
-  | 'safety'
-  | 'assistive'
-  | 'mobility'
-  | 'auditors'
-  | 'hazards'
-  | 'operations';
+  | 'storage'
+  | 'lidar-core'
+  | 'video-core'
+  | 'fusion'
+  | 'analytics'
+  | 'control'
+  | 'operations'
+  | 'verification';
 
 export type ModuleStatus = 'live' | 'in-progress' | 'planned';
 
@@ -24,12 +24,12 @@ export interface PlatformModule {
 
 export const LAYER_ORDER: readonly { id: PlatformLayer; label: string }[] = [
   { id: 'city-model', label: 'City model' },
-  { id: 'sensing', label: 'Sensing' },
-  { id: 'perception', label: 'Perception' },
-  { id: 'safety', label: 'Safety analytics' },
-  { id: 'assistive', label: 'Assistive navigation' },
-  { id: 'mobility', label: 'Mobility and signals' },
-  { id: 'auditors', label: 'Infrastructure auditors' },
-  { id: 'hazards', label: 'Hazards and resilience' },
+  { id: 'storage', label: 'Storage' },
+  { id: 'lidar-core', label: 'LiDAR core' },
+  { id: 'video-core', label: 'Video core' },
+  { id: 'fusion', label: 'Fusion' },
+  { id: 'analytics', label: 'Analytics' },
+  { id: 'control', label: 'Control' },
   { id: 'operations', label: 'Operations' },
+  { id: 'verification', label: 'Verification' },
 ];
