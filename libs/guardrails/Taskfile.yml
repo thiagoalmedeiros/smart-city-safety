@@ -1,0 +1,66 @@
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  install:
+    desc: Install this part's dependencies from its lock file
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  build:
+    desc: Compile src/ to dist/
+    deps: [install]
+    sources:
+      - src/**/*.ts
+      - tsconfig*.json
+    generates:
+      - dist/**/*.js
+    cmds:
+      - npm run build
+
+  test:
+    desc: Run the unit tests
+    deps: [install]
+    cmds:
+      - npm test -- {{.CLI_ARGS}}
+
+  typecheck:
+    desc: Type-check sources and tests
+    deps: [install]
+    cmds:
+      - npm run typecheck
+
+  format:
+    desc: Format the code with Prettier
+    deps: [install]
+    cmds:
+      - npm run format
+
+  check:
+    desc: Type-check, format check, tests with coverage thresholds, build
+    deps: [install]
+    cmds:
+      - npm run typecheck
+      - npm run format:check
+      - npm run coverage
+      - task: build
+
+  guardrails:
+    desc: Run library-level guardrails
+    deps: [install]
+    cmds:
+      - npm test -- test/guardrails.test.ts
+
+  clean:
+    desc: Delete node_modules, build output, and caches
+    cmds:
+      - rm -rf node_modules dist coverage .task
