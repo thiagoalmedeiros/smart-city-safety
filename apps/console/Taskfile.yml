@@ -57,7 +57,7 @@ tasks:
       - task: build
 
   guardrails:
-    desc: Run app-level guardrails, structure, identity, and traceability checks
+    desc: Run app-level guardrails, structure, and identity checks
     deps: [install]
     cmds:
       - npx vitest run --config vitest.structure.config.ts

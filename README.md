@@ -12,6 +12,9 @@ task demo
 
 Then open http://localhost:8080.
 
-Definition of Done: the green execution of `task dod`.
+## Definition of Done
+
+- Remove the `plans/` set of files after completing an implementation.
+- Achieve a green execution of `task dod` (verifies `plans/` is removed, then runs `clean`, `guardrails`, `check`, and `test`).
 
 More in [kb/](kb/index.md).

@@ -1,6 +1,6 @@
 # Architecture
 
-Smart City Safety is built from modular, reusable blocks composed via `package.json` and versioned contracts in `kb/contracts/`. See [the roadmap](roadmap.md) for the planned milestones and [T00 guardrails](requirements/t00-guardrails.md) for per-part verification rules.
+Smart City Safety is built from modular, reusable blocks composed via `package.json` and typed HTTP/JSON APIs. See [the roadmap](roadmap.md) for the planned milestones.
 
 ## Building blocks
 
@@ -10,13 +10,14 @@ Smart City Safety is built from modular, reusable blocks composed via `package.j
 | `services/` | Runnable backend services that compose `@scs/*` libraries via `package.json` and expose local APIs. |
 | `apps/` | User-facing applications that talk to services over versioned HTTP contracts. |
 | `infra/` | Containerization, local deployment definitions, and root wiring checks. |
-| `kb/` | Project knowledge base: architecture, roadmap, requirements, contracts, and TDD log. |
+| `kb/` | Project knowledge base: architecture and roadmap. |
 
 ## Parts
 
+- **`libs/guardrails`** (`@scs/guardrails`) — Provides shared repository guardrail checks for comments, single-letter bindings, part isolation boundaries, and deprecated TypeScript APIs.
 - **`libs/osm-graph`** (`@scs/osm-graph`) — Parses OpenStreetMap XML into a typed `urban-graph/1` city graph and provides graph validation.
 - **`services/sim`** (`@scs/sim`) — Composes `@scs/osm-graph` to run the deterministic multi-mode traffic simulation in SQLite and serve the HTTP API and built console.
-- **`apps/console`** (`@scs/console`) — Angular operations console displaying the live map, urban network report, and roadmap module catalogue over [sim API v1](contracts/sim-api-v1.md).
+- **`apps/console`** (`@scs/console`) — Angular operations console displaying the live map, urban network report, and roadmap module catalogue over the sim HTTP API.
 - **`infra/`** — Multi-stage Dockerfile, Docker Compose configuration, and `infra:check` root wiring and `#`-comment verification.
 
 ## How the blocks connect
@@ -28,7 +29,7 @@ Smart City Safety is built from modular, reusable blocks composed via `package.j
 |  +------------------------------------------------------------+  |
 |  | apps/*       Operations Console (@scs/console)             |  |
 |  +-----------------------------^------------------------------+  |
-|                                | HTTP / JSON (kb/contracts/)     |
+|                                | HTTP / JSON                     |
 |  +-----------------------------+------------------------------+  |
 |  | services/*   Runtime Services (@scs/sim)                   |  |
 |  +-----------------------------^------------------------------+  |
@@ -43,4 +44,4 @@ Smart City Safety is built from modular, reusable blocks composed via `package.j
 +------------------------------------------------------------------+
 ```
 
-Root `Taskfile.yml` delegates to each part's `Taskfile.yml` (`install`, `build`, `test`, `format`, `check`, `clean`), where each part runs its own local guardrails and requirement traceability during `task check`.
+Root `Taskfile.yml` delegates to each part's `Taskfile.yml` (`install`, `build`, `test`, `format`, `check`, `guardrails`, `clean`), where each part runs its own local guardrails during `task guardrails` and `task check`.

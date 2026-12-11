@@ -1,6 +1,9 @@
 version: '3'
 
 includes:
+  guardrails:
+    taskfile: ./libs/guardrails/Taskfile.yml
+    dir: ./libs/guardrails
   osm-graph:
     taskfile: ./libs/osm-graph/Taskfile.yml
     dir: ./libs/osm-graph
@@ -33,6 +36,7 @@ tasks:
   check:
     desc: Run every part's check
     cmds:
+      - task: guardrails:check
       - task: osm-graph:check
       - task: sim:check
       - task: console:check
@@ -41,6 +45,8 @@ tasks:
   test:
     desc: Run every part's unit tests
     cmds:
+      - task: guardrails:build
+      - task: guardrails:test
       - task: osm-graph:build
       - task: osm-graph:test
       - task: sim:test
@@ -56,6 +62,7 @@ tasks:
   clean:
     desc: Clean every part (node_modules, build output, caches)
     cmds:
+      - task: guardrails:clean
       - task: osm-graph:clean
       - task: sim:clean
       - task: console:clean
@@ -64,14 +71,25 @@ tasks:
   guardrails:
     desc: Run every part's guardrails and root alignment checks
     cmds:
+      - task: guardrails:build
+      - task: guardrails:guardrails
       - task: osm-graph:guardrails
       - task: sim:guardrails
       - task: console:guardrails
       - task: infra:check
 
   dod:
-    desc: Run the Definition of Done (clean, guardrails, check, test)
+    desc: Run the Definition of Done (verify plans/ removed, clean, guardrails, check, test)
     cmds:
+      - |
+        node -e '
+        const fs = require("node:fs");
+        if (fs.existsSync("plans")) {
+          console.error("plans/ must be removed after completing an implementation");
+          process.exit(1);
+        }
+        console.log("plans/ absence check passed");
+        '
       - task: clean
       - task: guardrails
       - task: check

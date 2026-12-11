@@ -34,6 +34,7 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@scs/guardrails": "file:../../libs/guardrails",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
     "prettier": "^3.10.2",

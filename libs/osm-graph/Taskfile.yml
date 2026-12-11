@@ -59,7 +59,7 @@ tasks:
       - task: build
 
   guardrails:
-    desc: Run library-level guardrails and requirement traceability
+    desc: Run library-level guardrails
     deps: [install]
     cmds:
       - npm test -- test/guardrails.test.ts
