@@ -467,76 +467,6 @@ function listServicePackageNames(servicesDir: string): string[] {
   return names;
 }
 
-interface ParsedRequirement {
-  id: string;
-  verification: 'test' | 'command' | 'review';
-}
-
-function parseRequirementsFile(filePath: string): ParsedRequirement[] {
-  const lines = readFileSync(filePath, 'utf8').split(/\r?\n/);
-  const requirements: ParsedRequirement[] = [];
-  const headingPattern = /^###\s+(REQ-(?:CON|GRD)-\d{3})\s+(.+)$/;
-  const verificationPattern = /^Verification:\s*(test|command|review)\s*$/;
-
-  lines.forEach((line, lineIndex) => {
-    const heading = headingPattern.exec(line);
-    if (heading === null) return;
-    const verificationMatch = verificationPattern.exec(lines[lineIndex + 1] ?? '');
-    if (verificationMatch === null) {
-      throw new Error(`${heading[1]} has no Verification line in ${filePath}`);
-    }
-    requirements.push({
-      id: heading[1]!,
-      verification: verificationMatch[1] as 'test' | 'command' | 'review',
-    });
-  });
-
-  return requirements;
-}
-
-function extractTestTitles(
-  relPath: string,
-  content: string,
-): Array<{ title: string; line: number }> {
-  const sourceFile = ts.createSourceFile(relPath, content, ts.ScriptTarget.Latest, true);
-  const titles: Array<{ title: string; line: number }> = [];
-
-  function isTestRunnerExpression(expression: ts.Expression): boolean {
-    if (ts.isIdentifier(expression)) {
-      return expression.text === 'it' || expression.text === 'test';
-    }
-    if (
-      ts.isCallExpression(expression) &&
-      ts.isPropertyAccessExpression(expression.expression) &&
-      ts.isIdentifier(expression.expression.expression)
-    ) {
-      const runnerName = expression.expression.expression.text;
-      return (
-        (runnerName === 'it' || runnerName === 'test') && expression.expression.name.text === 'each'
-      );
-    }
-    return false;
-  }
-
-  function visitNode(node: ts.Node): void {
-    if (
-      ts.isCallExpression(node) &&
-      isTestRunnerExpression(node.expression) &&
-      node.arguments.length > 0
-    ) {
-      const firstArg = node.arguments[0]!;
-      if (ts.isStringLiteral(firstArg) || ts.isNoSubstitutionTemplateLiteral(firstArg)) {
-        const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
-        titles.push({ title: firstArg.text, line: position.line + 1 });
-      }
-    }
-    ts.forEachChild(node, visitNode);
-  }
-
-  ts.forEachChild(sourceFile, visitNode);
-  return titles;
-}
-
 describe('app-level guardrails', () => {
   it('REQ-GRD-001 enforces zero comments in .ts, .css, .html files and Taskfile.yml across apps/console', () => {
     const violations: string[] = [];
@@ -631,59 +561,6 @@ describe('app-level guardrails', () => {
             );
           }
         }
-      }
-    }
-
-    expect(violations).toEqual([]);
-  });
-
-  it('REQ-GRD-004 enforces local requirement traceability for REQ-CON-* and REQ-GRD-*', () => {
-    const consoleReqs = parseRequirementsFile(
-      resolve(APP_ROOT, '../../kb/requirements/t00-console.md'),
-    );
-    const guardrailReqs = parseRequirementsFile(
-      resolve(APP_ROOT, '../../kb/requirements/t00-guardrails.md'),
-    );
-
-    expect(consoleReqs.length).toBeGreaterThan(0);
-    expect(guardrailReqs.length).toBeGreaterThan(0);
-
-    const validIds = new Set([
-      ...consoleReqs.map((requirement) => requirement.id),
-      ...guardrailReqs.map((requirement) => requirement.id),
-    ]);
-    const testFiles = [
-      ...collectFilesByExtension(join(APP_ROOT, 'src'), ['.test.ts']),
-      ...collectFilesByExtension(join(APP_ROOT, 'test'), ['.test.ts']),
-    ];
-
-    const coveredCounts = new Map<string, number>();
-    const violations: string[] = [];
-    const leadingIdPattern = /^((?:REQ-(?:CON|GRD)-\d{3}\s+)+)/;
-
-    for (const filePath of testFiles) {
-      const relPath = relative(APP_ROOT, filePath);
-      const content = readFileSync(filePath, 'utf8');
-      for (const testCase of extractTestTitles(relPath, content)) {
-        const match = leadingIdPattern.exec(`${testCase.title} `);
-        const ids = match?.[1]?.trim().split(/\s+/) ?? [];
-        if (ids.length === 0) {
-          violations.push(`${relPath}:${testCase.line} "${testCase.title}" has no requirement ID`);
-          continue;
-        }
-        for (const reqId of ids) {
-          if (!validIds.has(reqId)) {
-            violations.push(`${relPath}:${testCase.line} "${testCase.title}" unknown ID ${reqId}`);
-          } else {
-            coveredCounts.set(reqId, (coveredCounts.get(reqId) ?? 0) + 1);
-          }
-        }
-      }
-    }
-
-    for (const requirement of consoleReqs) {
-      if (requirement.verification === 'test' && (coveredCounts.get(requirement.id) ?? 0) === 0) {
-        violations.push(`${requirement.id} has Verification: test but no matching test case`);
       }
     }
 

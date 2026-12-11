@@ -70,8 +70,17 @@ tasks:
       - task: infra:check
 
   dod:
-    desc: Run the Definition of Done (clean, guardrails, check, test)
+    desc: Run the Definition of Done (verify plans/ removed, clean, guardrails, check, test)
     cmds:
+      - |
+        node -e '
+        const fs = require("node:fs");
+        if (fs.existsSync("plans")) {
+          console.error("plans/ must be removed after completing an implementation");
+          process.exit(1);
+        }
+        console.log("plans/ absence check passed");
+        '
       - task: clean
       - task: guardrails
       - task: check

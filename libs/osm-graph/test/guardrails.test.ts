@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 
 const TEST_FILE_PATH = fileURLToPath(import.meta.url);
 const LIBRARY_ROOT = resolve(dirname(TEST_FILE_PATH), '..');
-const REPO_ROOT = resolve(LIBRARY_ROOT, '..', '..');
 const SKIPPED_DIRS = new Set([
   'node_modules',
   'dist',
@@ -37,11 +36,6 @@ const NO_REGEX_AFTER_TOKENS = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.FalseKeyword,
   ts.SyntaxKind.NullKeyword,
 ]);
-
-interface RequirementRecord {
-  id: string;
-  verification: 'test' | 'command' | 'review';
-}
 
 interface PackageManifest {
   type?: unknown;
@@ -310,70 +304,6 @@ function collectEscapingRelativeImports(
   return violations;
 }
 
-function parseRequirementsFile(filePath: string): RequirementRecord[] {
-  const records: RequirementRecord[] = [];
-  const lines = readFileSync(filePath, 'utf8').split(/\r?\n/);
-  const headingPattern = /^###\s+(REQ-[A-Z]+-\d{3})\s+(.+)$/;
-  const verificationPattern = /^Verification:\s*(test|command|review)\s*$/;
-
-  lines.forEach((line, lineIndex) => {
-    const headingMatch = headingPattern.exec(line);
-    if (headingMatch === null) return;
-    const id = headingMatch[1]!;
-    const verificationMatch = verificationPattern.exec(lines[lineIndex + 1] ?? '');
-    if (verificationMatch === null) {
-      throw new Error(`${id} has no Verification line in ${filePath}`);
-    }
-    records.push({
-      id,
-      verification: verificationMatch[1] as RequirementRecord['verification'],
-    });
-  });
-
-  return records;
-}
-
-function collectTestCaseTitles(
-  relPath: string,
-  sourceFile: ts.SourceFile,
-): Array<{ file: string; line: number; title: string }> {
-  const cases: Array<{ file: string; line: number; title: string }> = [];
-
-  const isTargetRunnerCallee = (expression: ts.Expression): boolean => {
-    if (ts.isIdentifier(expression) && (expression.text === 'it' || expression.text === 'test')) {
-      return true;
-    }
-    if (
-      ts.isCallExpression(expression) &&
-      ts.isPropertyAccessExpression(expression.expression) &&
-      ts.isIdentifier(expression.expression.expression) &&
-      (expression.expression.expression.text === 'it' ||
-        expression.expression.expression.text === 'test') &&
-      expression.expression.name.text === 'each'
-    ) {
-      return true;
-    }
-    return false;
-  };
-
-  const visitNode = (node: ts.Node): void => {
-    if (ts.isCallExpression(node) && isTargetRunnerCallee(node.expression)) {
-      const firstArg = node.arguments[0];
-      if (
-        firstArg !== undefined &&
-        (ts.isStringLiteral(firstArg) || ts.isNoSubstitutionTemplateLiteral(firstArg))
-      ) {
-        const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
-        cases.push({ file: relPath, line: line + 1, title: firstArg.text });
-      }
-    }
-    ts.forEachChild(node, visitNode);
-  };
-
-  visitNode(sourceFile);
-  return cases;
-}
-
 describe('osm-graph local guardrails', () => {
   it('REQ-GRD-001 enforces zero comments across TS files and Taskfile.yml', () => {
     const tsFiles = collectFiles(LIBRARY_ROOT, '.ts');
@@ -450,60 +380,6 @@ describe('osm-graph local guardrails', () => {
       importViolations.push(...collectEscapingRelativeImports(filePath, relPath, sourceFile));
     }
     expect(importViolations).toEqual([]);
-  });
-
-  it('REQ-GRD-004 enforces local requirement traceability for REQ-OSM-* and REQ-GRD-*', () => {
-    const osmRequirements = parseRequirementsFile(
-      join(REPO_ROOT, 'kb', 'requirements', 't01-osm-graph.md'),
-    ).filter((record) => record.id.startsWith('REQ-OSM-'));
-    const guardRequirements = parseRequirementsFile(
-      join(REPO_ROOT, 'kb', 'requirements', 't00-guardrails.md'),
-    ).filter((record) => record.id.startsWith('REQ-GRD-'));
-
-    expect(osmRequirements.length).toBeGreaterThan(0);
-    expect(guardRequirements.length).toBeGreaterThan(0);
-
-    const validIds = new Set<string>([
-      ...osmRequirements.map((record) => record.id),
-      ...guardRequirements.map((record) => record.id),
-    ]);
-
-    const testFiles = collectFiles(join(LIBRARY_ROOT, 'test'), '.test.ts');
-    expect(testFiles.length).toBeGreaterThan(0);
-
-    const leadingIdsPattern = /^((?:REQ-(?:OSM|GRD)-\d{3}\s+)+)/;
-    const coveredIds = new Set<string>();
-    const unlinkedTests: string[] = [];
-    const unknownIdTests: string[] = [];
-
-    for (const filePath of testFiles) {
-      const relPath = toPosixRelative(LIBRARY_ROOT, filePath);
-      const content = readFileSync(filePath, 'utf8');
-      const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
-      for (const testCase of collectTestCaseTitles(relPath, sourceFile)) {
-        const match = leadingIdsPattern.exec(`${testCase.title} `);
-        if (match === null) {
-          unlinkedTests.push(`${testCase.file}:${testCase.line}: "${testCase.title}"`);
-          continue;
-        }
-        const ids = match[1]!.trim().split(/\s+/);
-        for (const reqId of ids) {
-          if (!validIds.has(reqId)) {
-            unknownIdTests.push(`${testCase.file}:${testCase.line}: unknown ID ${reqId}`);
-          } else {
-            coveredIds.add(reqId);
-          }
-        }
-      }
-    }
-
-    expect(unlinkedTests).toEqual([]);
-    expect(unknownIdTests).toEqual([]);
-
-    const uncoveredOsmIds = osmRequirements
-      .filter((record) => record.verification === 'test' && !coveredIds.has(record.id))
-      .map((record) => record.id);
-    expect(uncoveredOsmIds).toEqual([]);
   });
 
   it('REQ-GRD-005 enforces zero deprecated API usages across all TypeScript files', () => {

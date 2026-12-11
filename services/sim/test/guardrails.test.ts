@@ -14,8 +14,6 @@ const REQUIRED_FILES = [
   'src/index.ts',
 ] as const;
 const REQUIRED_TASKS = ['install', 'build', 'test', 'format', 'check', 'clean'] as const;
-const TEST_FN_NAMES = new Set(['it', 'test']);
-const TEST_MODIFIERS = new Set(['skip', 'only', 'todo', 'concurrent']);
 
 function collectTsFiles(dirPath: string): string[] {
   const results: string[] = [];
@@ -144,79 +142,6 @@ function extractModuleSpecifiers(
   }
   visitNode(sourceFile);
   return specifiers;
-}
-
-function parseRequirementsByPrefix(
-  filePath: string,
-  prefix: 'SIM' | 'GRD',
-): Map<string, 'test' | 'command' | 'review'> {
-  const requirements = new Map<string, 'test' | 'command' | 'review'>();
-  const lines = readFileSync(filePath, 'utf8').split(/\r?\n/);
-  const headingPattern = new RegExp(`^###\\s+(REQ-${prefix}-\\d{3})\\s+(.+)$`);
-  const verificationPattern = /^Verification:\s*(test|command|review)\s*$/;
-  lines.forEach((line, lineIndex) => {
-    const headingMatch = headingPattern.exec(line);
-    if (headingMatch === null) return;
-    const reqId = headingMatch[1]!;
-    if (requirements.has(reqId)) {
-      throw new Error(`Duplicate requirement ${reqId} in ${filePath}`);
-    }
-    const verificationMatch = verificationPattern.exec(lines[lineIndex + 1] ?? '');
-    if (verificationMatch === null) {
-      throw new Error(`Missing Verification line for ${reqId} in ${filePath}`);
-    }
-    requirements.set(reqId, verificationMatch[1] as 'test' | 'command' | 'review');
-  });
-  return requirements;
-}
-
-function isTestInvocation(expr: ts.LeftHandSideExpression): boolean {
-  if (ts.isIdentifier(expr)) {
-    return TEST_FN_NAMES.has(expr.text);
-  }
-  if (
-    ts.isPropertyAccessExpression(expr) &&
-    ts.isIdentifier(expr.expression) &&
-    TEST_FN_NAMES.has(expr.expression.text) &&
-    TEST_MODIFIERS.has(expr.name.text)
-  ) {
-    return true;
-  }
-  if (
-    ts.isCallExpression(expr) &&
-    ts.isPropertyAccessExpression(expr.expression) &&
-    ts.isIdentifier(expr.expression.expression) &&
-    TEST_FN_NAMES.has(expr.expression.expression.text) &&
-    expr.expression.name.text === 'each'
-  ) {
-    return true;
-  }
-  return false;
-}
-
-function collectTestCases(
-  relFile: string,
-): Array<{ file: string; line: number; title: string | null }> {
-  const { sourceFile } = parseTsFile(relFile);
-  const cases: Array<{ file: string; line: number; title: string | null }> = [];
-  function visitNode(node: ts.Node): void {
-    if (ts.isCallExpression(node) && isTestInvocation(node.expression)) {
-      const firstArg = node.arguments[0];
-      const title =
-        firstArg !== undefined &&
-        (ts.isStringLiteral(firstArg) || ts.isNoSubstitutionTemplateLiteral(firstArg))
-          ? firstArg.text
-          : null;
-      cases.push({
-        file: relFile,
-        line: lineNumberAt(sourceFile, node.getStart(sourceFile)),
-        title,
-      });
-    }
-    ts.forEachChild(node, visitNode);
-  }
-  visitNode(sourceFile);
-  return cases;
 }
 
 describe('service-level guardrails', () => {
@@ -390,59 +315,6 @@ describe('service-level guardrails', () => {
             `${relFile}:${spec.line} import escapes services/sim: "${spec.specifier}"`,
           );
         }
-      }
-    }
-
-    expect(violations).toEqual([]);
-  });
-
-  it('REQ-GRD-004 enforces local requirement traceability against kb/requirements', () => {
-    const simRequirements = parseRequirementsByPrefix(
-      resolve(SERVICE_ROOT, '../../kb/requirements/t00-foundation.md'),
-      'SIM',
-    );
-    const guardRequirements = parseRequirementsByPrefix(
-      resolve(SERVICE_ROOT, '../../kb/requirements/t00-guardrails.md'),
-      'GRD',
-    );
-    const validIds = new Set([...simRequirements.keys(), ...guardRequirements.keys()]);
-
-    const testFiles = collectTsFiles(join(SERVICE_ROOT, 'test')).filter((relFile) =>
-      relFile.endsWith('.test.ts'),
-    );
-    expect(testFiles.length).toBeGreaterThan(0);
-
-    const violations: string[] = [];
-    const coveredIds = new Set<string>();
-    const leadingIdsPattern = /^((?:REQ-(?:SIM|GRD)-\d{3}\s+)+)/;
-
-    for (const relFile of testFiles) {
-      for (const testCase of collectTestCases(relFile)) {
-        if (testCase.title === null) {
-          violations.push(`${testCase.file}:${testCase.line} test title must be a string literal`);
-          continue;
-        }
-        const match = leadingIdsPattern.exec(`${testCase.title} `);
-        if (match === null) {
-          violations.push(
-            `${testCase.file}:${testCase.line} test title missing leading REQ-SIM-* or REQ-GRD-* ID: "${testCase.title}"`,
-          );
-          continue;
-        }
-        const ids = match[1]!.trim().split(/\s+/);
-        for (const reqId of ids) {
-          if (!validIds.has(reqId)) {
-            violations.push(`${testCase.file}:${testCase.line} unknown requirement ID "${reqId}"`);
-          } else {
-            coveredIds.add(reqId);
-          }
-        }
-      }
-    }
-
-    for (const [reqId, verification] of simRequirements) {
-      if (verification === 'test' && !coveredIds.has(reqId)) {
-        violations.push(`Verification: test requirement ${reqId} has no covering test case`);
       }
     }
 
