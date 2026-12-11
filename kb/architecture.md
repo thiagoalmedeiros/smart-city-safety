@@ -14,6 +14,7 @@ Smart City Safety is built from modular, reusable blocks composed via `package.j
 
 ## Parts
 
+- **`libs/guardrails`** (`@scs/guardrails`) — Provides shared repository guardrail checks for comments, single-letter bindings, part isolation boundaries, and deprecated TypeScript APIs.
 - **`libs/osm-graph`** (`@scs/osm-graph`) — Parses OpenStreetMap XML into a typed `urban-graph/1` city graph and provides graph validation.
 - **`services/sim`** (`@scs/sim`) — Composes `@scs/osm-graph` to run the deterministic multi-mode traffic simulation in SQLite and serve the HTTP API and built console.
 - **`apps/console`** (`@scs/console`) — Angular operations console displaying the live map, urban network report, and roadmap module catalogue over the sim HTTP API.
