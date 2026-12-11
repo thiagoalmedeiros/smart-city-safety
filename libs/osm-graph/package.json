@@ -32,6 +32,7 @@
     "fixture": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/make-fixture.ts fixtures/corridor.osm"
   },
   "devDependencies": {
+    "@scs/guardrails": "file:../../libs/guardrails",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
     "prettier": "^3.10.2",
